@@ -31,7 +31,8 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
 - **Sweet merge** (`くっつきスイーツ` / `Sweet Merge`): sweets fall into a jar where the player aims them. Each carries a number or one of
   its formulas (`3×4`), and two with the same answer merge into the next number, showing `2×6 = 3×4 = 12`. A merge scores its
   answer; the last numbers vanish for ten times theirs. The game ends when a sweet stays above the line, and there is
-  no time limit for dropping. Three stages (mix, 5s, 7s) and two levels: on the easy one every number has its own colour and size, on the
+  no time limit for dropping. Merges in a row build a combo with ever bigger effects; two drops without a merge end it, and it
+  never changes the score. As the pile nears the line a heartbeat speeds up, and sinking back is met with relief. Three stages (mix, 5s, 7s) and two levels: on the easy one every number has its own colour and size, on the
   hard one three numbers share them, so only the answer tells them apart. Each game costs one coin.
 - **20 questions** (`20問アタック` / `20 Questions`): a fixed-length round played in front of a growing town. Each correct answer
   adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves

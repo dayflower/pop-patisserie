@@ -1,4 +1,3 @@
-import { calmMotion } from './fx.ts';
 import { FEVER_COMBO, multiplier, nextCombo, personalPace, recordAnswer, tierFor } from './game.ts';
 import { showCoinResult } from './coin-result.ts';
 import { t } from './i18n.ts';
@@ -7,7 +6,7 @@ import { STEP } from './physics.ts';
 import { blastPoints, Board, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, WIDE_BONUS, type Sphere } from './pop.ts';
 import { logGame } from './records.ts';
 import { STAR, SWEETS } from './sweets.ts';
-import { $, app, countUp, data, floatText, front, PARTY, praise, save, screen, show, sound } from './ui.ts';
+import { $, app, countUp, data, floatText, front, PARTY, praise, save, screen, shake, show, sound } from './ui.ts';
 
 /** Colour groups, each with its own sweet so that colour is never the only cue. */
 const LOOKS = [
@@ -108,13 +107,6 @@ export function playPop(exit: () => void, earn: () => void): void {
     stopScore = countUp($('.score'), score, score + points, 300);
     score += points;
   };
-  const shake = (px: number) => {
-    if (calmMotion.matches) return;
-    $('.field').animate(
-      [`${px}px, ${-px}px`, `${-px}px, ${px / 2}px`, `${px / 2}px, ${px / 3}px`, `${-px / 3}px, 0`, '0, 0'].map((offset) => ({ transform: `translate(${offset})` })),
-      { duration: 260 },
-    );
-  };
 
   /** Remove one sweet with its effects. */
   const burst = (body: Sphere, order: number, power = 1) => {
@@ -176,7 +168,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     }
     renderLesson();
     if (combo === FEVER_COMBO) sound.fever();
-    shake(Math.min(20, 2 + count * 2));
+    shake($('.field'), Math.min(20, 2 + count * 2));
     navigator.vibrate?.(Math.min(80, 10 + count * 8));
     save();
     renderOrder(index);
@@ -223,7 +215,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     }, 250 + i * 55));
     later(() => {
       sound.boom(0.05, 3);
-      shake(20);
+      shake($('.field'), 20);
       const mid = toPage({ x: 0.5, y: shape.height / 2 });
       front.burst(mid.x, mid.y, PARTY, 200, Math.max(innerWidth, innerHeight));
     }, 250 + rest.length * 55);

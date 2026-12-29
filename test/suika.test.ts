@@ -14,7 +14,7 @@ const run = (board: SuikaBoard, seconds: number): Merge[] =>
   Array.from({ length: Math.round(seconds * 120) }, () => board.step()).flat();
 const put = (board: SuikaBoard, grade: number, label: string, x: number, y = board.height): Treat => {
   const r = board.radius(grade);
-  const treat = { grade, label, x, y: y - r, vx: 0, vy: 0, r, size: r, over: 0 };
+  const treat = { grade, label, x, y: y - r, vx: 0, vy: 0, r, size: r, landed: false, over: 0 };
   board.bodies.push(treat);
   return treat;
 };
@@ -88,6 +88,41 @@ test('falling past the line is fine, staying above it ends the game', () => {
   assert.equal(board.full, false);
   hold(0.2);
   assert.equal(board.full, true);
+});
+
+test('a combo grows with each merge and ends after two drops without one', () => {
+  const board = new SuikaBoard('mix', 'easy', TALL_JAR, seeded(1));
+  const drop = (grade: number, x: number) => {
+    board.held = { grade, label: '' };
+    board.drop(x);
+    return run(board, 2);
+  };
+  drop(0, 0.2);
+  assert.deepEqual(drop(0, 0.2).map((m) => m.combo), [1]);
+  // Waiting costs nothing.
+  run(board, 10);
+  assert.deepEqual(drop(1, 0.2).map((m) => m.combo), [2]);
+  drop(0, 0.6);
+  drop(3, 0.9);
+  assert.equal(board.combo, 2);
+  drop(4, 0.4);
+  assert.equal(board.combo, 0);
+});
+
+test('danger follows the pile, not a sweet that is still falling', () => {
+  const board = new SuikaBoard('mix', 'easy', TALL_JAR, seeded(1));
+  assert.equal(board.danger, 0);
+  board.drop(0.5);
+  run(board, 0.2);
+  assert.equal(board.danger, 0);
+  board.bodies = [];
+  const top = put(board, 0, '4', 0.5, 0.2);
+  assert.equal(board.danger, 0);
+  top.landed = true;
+  const low = board.danger;
+  top.y = top.r;
+  assert.ok(low > 0 && low < 1);
+  assert.equal(board.danger, 1);
 });
 
 test('a falling sweet goes straight down and sets off no warning', () => {

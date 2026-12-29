@@ -534,7 +534,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .suika {
   height: 100%;
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
   gap: 6px;
   padding: calc(60px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
 }
@@ -545,6 +545,10 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .next small { font-size: 13px; font-weight: 600; }
 .next .chip img { display: block; }
 .suika .field canvas { cursor: ew-resize; }
+.suika .combo { text-align: center; }
+.danger { position: fixed; inset: 0; opacity: 0; box-shadow: inset 0 0 min(22vw, 110px) 10px #f0476f; pointer-events: none; }
+/* Above the middle, where most formulas appear. */
+.suika .praise { top: 24%; }
 .suika .coach { top: 45%; font-size: clamp(15px, min(2.6vh, 4.6vw), 24px); }
 .float.equation { padding: .1em .4em; border-radius: .5em; background: rgb(255 253 248 / .92); color: #4a2238; -webkit-text-stroke: 0; font-size: clamp(20px, min(5.6vw, 5vh), 36px); white-space: nowrap; }
 
@@ -554,6 +558,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 }
 @media (orientation: landscape) and (max-height: 420px) {
   .suika { grid-template: minmax(0, 1fr) / 170px minmax(0, 1fr); padding: 8px; column-gap: 12px; }
+  .suika .combo { position: absolute; top: 64px; left: 8px; width: 170px; font-size: 24px; }
   .suika .guide { flex-direction: column; justify-content: flex-end; }
   .suika .evolution { --cell: 31px; flex: none; width: 100%; row-gap: 4px; }
   .suika .field { margin-top: 40px; }

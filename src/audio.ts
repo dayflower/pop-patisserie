@@ -134,6 +134,14 @@ export class Sound {
     }
   }
 
+  /** Two soft thumps, louder as `strength` goes from 0 to 1. */
+  heartbeat(strength: number): void {
+    const vol = 0.35 + strength * 0.55;
+    // Phone speakers hardly play the low part, so start higher and let it fall.
+    this.tone(150, 0, 0.13, vol, 'sine', 55);
+    this.tone(120, 0.16, 0.15, vol * 0.7, 'sine', 48);
+  }
+
   /** Deliberately soft: a miss should not feel like a punishment. */
   miss(): void {
     this.tone(330, 0, 0.22, 0.16, 'sine', 262);

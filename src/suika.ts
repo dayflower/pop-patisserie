@@ -24,6 +24,10 @@ export const OVERFLOW_LIMIT = 1.5;
 /** Seconds above the line that count as a danger. Longer than any sweet takes to fall past it. */
 export const WARN_AFTER = 0.6;
 const LAST_FACTOR = 10;
+/** The danger begins when the pile reaches this share of the jar's height below the line. */
+const DANGER_ZONE = 0.25;
+/** This many drops in a row without a merge end the combo. Never a time, so nobody has to hurry. */
+const COMBO_DROPS = 2;
 
 // Physics. Units: the jar is 1 wide, y grows downwards and y = 0 is the line. Unlike the pile of the pop puzzle,
 // sweets fall gently and roll without friction, so that the player can follow them and small ones slip into gaps.
@@ -94,16 +98,21 @@ export interface Treat extends Piece {
   r: number;
   /** Full size; `r` grows towards it after a merge. */
   size: number;
+  /** It has touched the floor or another sweet, so it counts as part of the pile. */
+  landed: boolean;
   /** Seconds spent above the line without a break. */
   over: number;
 }
 
-export interface Merge { x: number; y: number; grade: number; points: number; text: string; /** The last number leaves nothing behind. */ last: boolean }
+export interface Merge { x: number; y: number; grade: number; points: number; text: string; /** The last number leaves nothing behind. */ last: boolean; combo: number }
 
 export class SuikaBoard {
   bodies: Treat[] = [];
   readonly height: number;
   score = 0;
+  /** Merges since the last time the combo broke. It changes only the effects, not the score. */
+  combo = 0;
+  private idleDrops = 0;
   held: Piece;
   next: Piece;
   readonly values: number[];
@@ -132,6 +141,9 @@ export class SuikaBoard {
   }
 
   drop(x: number): void {
+    // Checked with the next drop, since the latest sweet may still be on its way.
+    if (this.idleDrops >= COMBO_DROPS) this.combo = 0;
+    this.idleDrops++;
     const at = this.aim(x);
     this.add(this.held, at.x + (this.rng() - 0.5) * WOBBLE, at.y);
     this.held = this.next;
@@ -162,7 +174,10 @@ export class SuikaBoard {
     const pairs = this.separate();
     bodies.forEach((b, i) => {
       b.x = Math.min(1 - b.r, Math.max(b.r, b.x));
-      b.y = Math.min(this.height - b.r, b.y);
+      if (b.y >= this.height - b.r) {
+        b.y = this.height - b.r;
+        b.landed = true;
+      }
       b.vx = ((b.x - from[i].x) / H) * KEEP_X;
       b.vy = ((b.y - from[i].y) / H) * KEEP_Y;
       const brake = Math.min(1, (MAX_SPEED * scale) / (Math.hypot(b.vx, b.vy) || 1));
@@ -196,6 +211,7 @@ export class SuikaBoard {
         if (Math.abs(dx) > reach + TOUCH_GAP || Math.abs(dy) > reach + TOUCH_GAP) continue;
         const d = Math.hypot(dx, dy);
         if (d > reach + TOUCH_GAP) continue;
+        a.landed = b.landed = true;
         if (a.grade === b.grade) {
           pairs.push([a, b]);
           continue;
@@ -218,6 +234,12 @@ export class SuikaBoard {
     return Math.max(0, ...this.bodies.map((b) => b.over));
   }
 
+  /** How close the pile is to the line: 0 with room to spare, 1 when it gets there. */
+  get danger(): number {
+    const top = Math.min(this.height, ...this.bodies.filter((b) => b.landed).map((b) => b.y - b.r));
+    return Math.min(1, Math.max(0, 1 - top / (DANGER_ZONE * this.height)));
+  }
+
   get full(): boolean {
     return this.overflow >= OVERFLOW_LIMIT;
   }
@@ -232,7 +254,7 @@ export class SuikaBoard {
 
   private add(piece: Piece, x: number, y: number): Treat {
     const r = this.radius(piece.grade);
-    const treat: Treat = { ...piece, x, y, vx: 0, vy: 0, r, size: r, over: 0 };
+    const treat: Treat = { ...piece, x, y, vx: 0, vy: 0, r, size: r, landed: false, over: 0 };
     this.bodies.push(treat);
     return treat;
   }
@@ -243,11 +265,14 @@ export class SuikaBoard {
     const last = grade === GRADES - 1;
     const points = last ? value * LAST_FACTOR : value;
     this.score += points;
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, grade, points, text: equation(value, [a.label, b.label], this.rng), last };
+    this.combo++;
+    this.idleDrops = 0;
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, grade, points, text: equation(value, [a.label, b.label], this.rng), last, combo: this.combo };
   }
 
   private grow({ grade, x, y }: Merge): void {
     const treat = this.add(this.piece(grade + 1), x, y);
     treat.r = treat.size * NEWBORN;
+    treat.landed = true;
   }
 }

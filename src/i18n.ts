@@ -77,6 +77,7 @@ const ja = {
   next: 'つぎ',
   order: 'お菓子がそだつ順番',
   lastMerge: (value: number): string => `${value}と${value}で きえた！`,
+  relief: 'セーフ！',
   jarFull: 'いっぱい！',
   suikaBest: (value: number): string => `いちばん大きい数は ${value}！`,
 
@@ -205,6 +206,7 @@ const en: Messages = {
   next: 'Next',
   order: 'How the sweets grow',
   lastMerge: (value) => `${value} and ${value} are gone!`,
+  relief: 'Phew!',
   jarFull: 'Full!',
   suikaBest: (value) => `Your biggest number: ${value}!`,
 

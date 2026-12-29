@@ -1,6 +1,6 @@
 // Pieces shared by every screen.
 import { Sound } from './audio.ts';
-import { Fx } from './fx.ts';
+import { calmMotion, Fx } from './fx.ts';
 import { detectLang, lang, playerName, setLang, t, type Lang } from './i18n.ts';
 import { load, loadLang, loadRoster, save as store, saveLang, saveRoster, type Player } from './storage.ts';
 import { SWEETS } from './sweets.ts';
@@ -105,6 +105,14 @@ export function countUp(el: HTMLElement, from: number, to: number, ms: number): 
   };
   raf = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(raf);
+}
+
+export function shake(el: HTMLElement, px: number): void {
+  if (calmMotion.matches) return;
+  el.animate(
+    [`${px}px, ${-px}px`, `${-px}px, ${px / 2}px`, `${px / 2}px, ${px / 3}px`, `${-px / 3}px, 0`, '0, 0'].map((offset) => ({ transform: `translate(${offset})` })),
+    { duration: 260 },
+  );
 }
 
 /** Flash a word over the current screen's `.praise` element. */
