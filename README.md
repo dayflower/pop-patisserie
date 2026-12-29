@@ -25,8 +25,15 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
 - **20 questions** (`20問アタック`): a fixed-length round. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
+Both modes have a ranking. The result screen shows the player's own top three; the ranking page on the title
+screen shows the top five, either the player's own or those of everyone who plays on this device.
+
+Up to six players can share a device. Each has a name, a sweet as an icon, and separate coins, pace, records
+and scores. Tap the player on the title screen to switch.
+
 The title screen also has a page for parents (long press `おうちの人へ`): recall speed over time from the
-20-question mode, slow facts, recent activity, and a reset.
+20-question mode, slow facts, recent activity, a reset, and removal of the
+selected player.
 
 ## Design rules
 
@@ -37,7 +44,8 @@ The title screen also has a page for parents (long press `おうちの人へ`): 
 - A miss costs nothing permanent: show the answer, bring the question back later, and reward the comeback.
 - Faster answers earn fancier sweets, relative to the player's own usual pace.
 - Build tension, then release it: sweets pile up in a jar that bursts, and every round ends with a burst.
-- Scores only go up, and are only ever compared with the player's own best.
+- Scores only go up. The result screen compares them only with the player's own; other players' scores appear
+  only when the player opens the ranking page and asks for everyone's.
 - Surprises (golden questions) stay inside a round. No daily streaks, no loss for stopping.
 - 20-question rounds have a fixed number of questions, so a slow round still finishes.
 
@@ -48,6 +56,8 @@ The title screen also has a page for parents (long press `おうちの人へ`): 
 - `src/pop.ts`, `src/pop-mode.ts`: rules and screen of the pop puzzle
 - `src/main.ts`: title and 20-question mode
 - `src/records.ts`, `src/records-page.ts`: play log and the page for parents
+- `src/ranking.ts`, `src/ranking-page.ts`: high scores
+- `src/players-page.ts`: choosing and editing players
 - `src/ui.ts`: pieces shared by all screens
 - `src/jar.ts`: the physics of the jar
 - `src/fx.ts`, `src/audio.ts`, `src/sweets.ts`: particles, synthesized sound, SVG artwork

@@ -2,10 +2,10 @@ import { calmMotion } from './fx.ts';
 import { FEVER_COMBO, multiplier, nextCombo, personalPace, recordAnswer, tierFor } from './game.ts';
 import { STEP } from './physics.ts';
 import { blastPoints, Board, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, WIDE_BONUS, type Sphere } from './pop.ts';
+import { rankResult } from './ranking-page.ts';
 import { logGame } from './records.ts';
-import { save } from './storage.ts';
 import { STAR, SWEETS } from './sweets.ts';
-import { $, app, coins, countUp, data, floatText, front, PARTY, praise, screen, show, sound } from './ui.ts';
+import { $, app, coins, countUp, data, floatText, front, PARTY, persist, praise, screen, show, sound } from './ui.ts';
 
 /** Colour groups, each with its own sweet so that colour is never the only cue. */
 const LOOKS = [
@@ -194,7 +194,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     if (combo === FEVER_COMBO) sound.fever();
     shake(Math.min(20, 2 + count * 2));
     navigator.vibrate?.(Math.min(80, 10 + count * 8));
-    save(data);
+    persist();
     renderOrder(index);
     renderStatus();
     $('.moves').animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
@@ -229,7 +229,7 @@ export function playPop(exit: () => void, earn: () => void): void {
   /** Everything left goes off as a closing bonus. */
   const finish = () => {
     data.log = logGame(data.log, 'pop', correctCount, missCount);
-    save(data);
+    persist();
     sound.stopMusic();
     const rest = [...board.bodies].sort((x, y) => y.y - x.y);
     praise('ラストボーナス！', true);
@@ -404,18 +404,14 @@ export function playPop(exit: () => void, earn: () => void): void {
 }
 
 function showPopResult(score: number, biggest: number, exit: () => void, earn: () => void): void {
-  const previous = data.popBest;
-  const record = previous > 0 && score > previous;
-  data.popBest = Math.max(previous, score);
-  save(data);
-  const gap = previous - score;
-  const goal = record || previous === 0 ? '' : gap === 0 ? '自己ベストとおなじ！' : `自己ベストまで あと ${gap.toLocaleString()}`;
+  const { record, ranked, heading, goal, podium } = rankResult('pop', score);
   show(`
     <main class="result">
-      <h2>${record ? '自己ベスト更新！' : 'できあがり！'}</h2>
+      <h2>${heading}</h2>
       <p class="total">0</p>
       <p class="best">最大 ${biggest}個 まとめてドカン！</p>
       ${goal ? `<p class="best">${goal}</p>` : ''}
+      ${podium}
       <p class="purse">${coins(data.coins)}</p>
       <div class="actions">
         <button class="primary" type="button">${data.coins > 0 ? 'もう1回' : '20問でコインをゲット'}</button>
@@ -425,7 +421,7 @@ function showPopResult(score: number, biggest: number, exit: () => void, earn: (
   sound.finish();
   const stopCount = countUp($('.total'), 0, score, 900);
   const party = window.setTimeout(() => {
-    front.burst(innerWidth / 2, innerHeight * 0.4, PARTY, record ? 260 : 120, record ? 1700 : 1100);
+    front.burst(innerWidth / 2, innerHeight * 0.4, PARTY, record ? 260 : ranked ? 190 : 120, record ? 1700 : ranked ? 1400 : 1100);
     if (record) sound.fever();
   }, 900);
   screen.leave = () => {

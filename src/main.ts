@@ -7,11 +7,12 @@ import {
 } from './game.ts';
 import { Jar } from './jar.ts';
 import { playPop } from './pop-mode.ts';
+import { showPlayers } from './players-page.ts';
+import { rankResult, showRanking } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { showRecords } from './records-page.ts';
-import { save } from './storage.ts';
 import { pickSweet, SWEETS, type Sweet } from './sweets.ts';
-import { $, app, back, coins, countUp, data, front, HOLE_ALLOWANCE, PARTY, screen, show, sound, TAP_GUARD } from './ui.ts';
+import { $, app, back, coins, countUp, data, front, HOLE_ALLOWANCE, PARTY, persist, playerLabel, screen, show, sound, TAP_GUARD } from './ui.ts';
 
 /** Coins for finishing a round, however many answers were wrong. */
 const QUIZ_COINS = 3;
@@ -28,6 +29,7 @@ const startPop = () => playPop(showTitle, play);
 function showTitle(): void {
   show(`
     <main class="title">
+      <button class="quit player" type="button" aria-label="あそぶ人をえらぶ">${playerLabel(data)}</button>
       <div class="title-sweets">
         ${[4, 7, 9, 6, 3].map((i) => `<img src="${SWEETS[i].src}" alt="">`).join('')}
       </div>
@@ -36,6 +38,7 @@ function showTitle(): void {
         ${data.coins > 0
           ? '<button class="primary" type="button">はじけるパティスリー</button><button class="secondary quiz-start" type="button">20問アタック</button>'
           : '<button class="primary quiz-start" type="button">20問アタック</button>'}
+        <button class="secondary to-ranking" type="button">🏆 ランキング</button>
       </div>
       <p class="purse">${data.coins > 0 ? coins(data.coins) : `20問でコイン${QUIZ_COINS}枚！<br>はじけるパティスリーで遊べるよ`}</p>
       <button class="parents" type="button">おうちの人へ（長押し）</button>
@@ -61,6 +64,8 @@ function showTitle(): void {
   screen.leave = () => clearTimeout(hold);
   $('.primary').onclick = startPop;
   $('.quiz-start').onclick = play;
+  $('.player').onclick = () => showPlayers(showTitle);
+  $('.to-ranking').onclick = () => showRanking(showTitle);
   screen.onKey = (key) => {
     if (key === 'Enter' || key === ' ') startPop();
   };
@@ -69,7 +74,7 @@ function showTitle(): void {
 function play(): void {
   const round = createRound(data.stats, data.lastRound);
   data.lastRound = round.map((q) => factKey(q.a, q.b));
-  save(data);
+  persist();
   const pace = personalPace(data.stats);
   const made: Sweet[] = [];
   let index = 0;
@@ -268,7 +273,7 @@ function play(): void {
     }
     recordAnswer(data.stats, q, correct, ms);
     if (correct && ms !== null && !q.retry && !q.hole) times.push(ms);
-    save(data);
+    persist();
     combo = nextCombo(combo, correct);
     bestCombo = Math.max(bestCombo, combo);
     dots[index].classList.remove('now');
@@ -362,21 +367,21 @@ function play(): void {
 }
 
 function showResult(made: Sweet[], bestCombo: number, score: number): void {
-  const record = data.bestScore > 0 && score > data.bestScore;
-  data.bestScore = Math.max(data.bestScore, score);
+  const { record, ranked, heading, goal, podium } = rankResult('quiz', score);
   const earned = QUIZ_COINS + (record ? RECORD_COINS : 0);
   data.coins += earned;
-  save(data);
+  persist();
   const order = { special: 0, cake: 1, macaron: 2, cookie: 3 };
   const shelf = [...made].sort((a, b) => order[a.tier] - order[b.tier]);
   show(`
     <main class="result">
-      <h2>${record ? '自己ベスト更新！' : 'できあがり！'}</h2>
+      <h2>${heading}</h2>
       <p class="total">0</p>
       <ul class="showcase">
         ${shelf.map((s, i) => `<li style="--i:${i}"><img src="${s.src}" alt="${s.name}"></li>`).join('')}
       </ul>
-      <p class="best">最高 ${bestCombo} COMBO ・ 自己ベスト ${data.bestScore.toLocaleString()}</p>
+      <p class="best">最高 ${bestCombo} COMBO${goal ? ` ・ ${goal}` : ''}</p>
+      ${podium}
       <p class="purse earned"><i class="coin" aria-hidden="true"></i>+${earned}枚 ゲット！${record ? '（ベスト +1）' : ''} いま ${data.coins}枚</p>
       <div class="actions">
         <button class="primary" type="button">はじけるパティスリーへ</button>
@@ -389,7 +394,7 @@ function showResult(made: Sweet[], bestCombo: number, score: number): void {
   const timers = shelf.map((_, i) => window.setTimeout(() => sound.place(i), 450 + i * 55));
   timers.push(
     window.setTimeout(() => {
-      front.burst(innerWidth / 2, innerHeight * 0.4, PARTY, record ? 260 : 140, record ? 1700 : 1200);
+      front.burst(innerWidth / 2, innerHeight * 0.4, PARTY, record ? 260 : ranked ? 200 : 140, record ? 1700 : ranked ? 1450 : 1200);
       if (record) sound.fever();
     }, 450 + shelf.length * 55),
   );

@@ -1,7 +1,8 @@
 // Pieces shared by every screen.
 import { Sound } from './audio.ts';
 import { Fx } from './fx.ts';
-import { load, save } from './storage.ts';
+import { load, save, type Player } from './storage.ts';
+import { SWEETS } from './sweets.ts';
 
 /** Ignore taps this soon after a question appears: they are double taps, not answers. */
 export const TAP_GUARD = 150;
@@ -12,9 +13,17 @@ export const PARTY = ['#ffcc4d', '#ff7fa6', '#9ccc72', '#a57be0', '#ffffff'];
 export const app = document.querySelector<HTMLDivElement>('#app')!;
 export const back = new Fx(document.querySelector<HTMLCanvasElement>('#fx-back')!);
 export const front = new Fx(document.querySelector<HTMLCanvasElement>('#fx-front')!);
-export const data = load();
+export const store = load();
+/** The selected player. */
+export let data: Player = store.players[store.current];
+export const persist = (): void => save(store);
+export function selectPlayer(index: number): void {
+  store.current = index;
+  data = store.players[index];
+  persist();
+}
 export const sound = new Sound();
-sound.muted = data.muted;
+sound.muted = store.muted;
 
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string) => app.querySelector<T>(sel)!;
 
@@ -50,14 +59,18 @@ export function show(html: string): void {
   };
   label();
   mute.onclick = () => {
-    data.muted = sound.muted = !sound.muted;
-    save(data);
+    store.muted = sound.muted = !sound.muted;
+    persist();
     label();
     mute.blur();
   };
 }
 
 export const coins = (n: number): string => `<i class="coin" aria-hidden="true"></i>コイン ${n}枚`;
+
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const playerName = (p: Player): string => escapeHtml(p.name || 'なまえなし');
+export const playerLabel = (p: Player): string => `<img src="${SWEETS[p.icon].src}" alt=""><span>${playerName(p)}</span>`;
 
 /** Roll a number up to its new value. Returns a function that stops the animation. */
 export function countUp(el: HTMLElement, from: number, to: number, ms: number): () => void {
