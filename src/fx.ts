@@ -1,0 +1,167 @@
+import type { Released } from './jar.ts';
+import type { Sweet } from './sweets.ts';
+
+interface Particle {
+  x: number; y: number; vx: number; vy: number;
+  rot: number; spin: number; size: number;
+  life: number; max: number; gravity: number;
+  color?: string; image?: HTMLImageElement; round: boolean; alpha: number;
+}
+interface Ring { x: number; y: number; life: number; max: number; radius: number; color: string }
+
+export const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** A full-screen particle layer. It only animates while something is alive. */
+export class Fx {
+  private ctx: CanvasRenderingContext2D;
+  private particles: Particle[] = [];
+  private rings: Ring[] = [];
+  private raining: Sweet[] | null = null;
+  private rainDebt = 0;
+  private last = 0;
+  private running = false;
+  private canvas: HTMLCanvasElement;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d')!;
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio, 2);
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    addEventListener('resize', resize);
+  }
+
+  burst(x: number, y: number, colors: string[], count: number, power: number): void {
+    if (calmMotion.matches) count = Math.ceil(count / 5);
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = power * (0.25 + Math.random() * 0.75);
+      const max = 0.6 + Math.random() * 0.6;
+      this.particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - power * 0.35,
+        rot: Math.random() * 6, spin: (Math.random() - 0.5) * 14,
+        size: 5 + Math.random() * 11, life: max, max, gravity: 1500,
+        color: colors[i % colors.length], round: Math.random() < 0.5, alpha: 1,
+      });
+    }
+    this.rings.push({ x, y, life: 0.4, max: 0.4, radius: power * 0.3, color: colors[0] });
+    this.start();
+  }
+
+  /** Throw whole sweets across the screen. */
+  explode(items: Released[], copies = 3): void {
+    if (calmMotion.matches) return;
+    const reach = Math.max(innerWidth, innerHeight);
+    for (const item of items) {
+      for (let i = 0; i < copies; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = reach * (0.35 + Math.random() * 0.9);
+        this.particles.push({
+          x: item.x, y: item.y,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - reach * 0.45,
+          rot: Math.random() * 6, spin: (Math.random() - 0.5) * 16,
+          size: item.size * (0.8 + Math.random() * 0.9), life: 1.5, max: 1.5, gravity: reach * 1.9,
+          image: item.sweet.image, round: false, alpha: 1,
+        });
+      }
+    }
+    this.start();
+  }
+
+  rain(sweets: Sweet[] | null): void {
+    this.raining = calmMotion.matches ? null : sweets;
+    if (sweets) this.start();
+  }
+
+  /** Move everything still flying to another layer, e.g. behind the cards. */
+  handOver(to: Fx): void {
+    to.particles.push(...this.particles);
+    to.rings.push(...this.rings);
+    this.particles = [];
+    this.rings = [];
+    to.start();
+  }
+
+  clear(): void {
+    this.raining = null;
+    this.particles = [];
+    this.rings = [];
+  }
+
+  private start(): void {
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
+    requestAnimationFrame(this.frame);
+  }
+
+  private frame = (now: number): void => {
+    const dt = Math.min(0.04, Math.max(0, (now - this.last) / 1000));
+    this.last = now;
+    const { ctx } = this;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    if (this.raining) {
+      this.rainDebt += dt * 14;
+      while (this.rainDebt > 1) {
+        this.rainDebt--;
+        const sweet = this.raining[Math.floor(Math.random() * this.raining.length)];
+        this.particles.push({
+          x: Math.random() * innerWidth, y: -60,
+          vx: (Math.random() - 0.5) * 40, vy: 160 + Math.random() * 220,
+          rot: Math.random() * 6, spin: (Math.random() - 0.5) * 4,
+          size: 34 + Math.random() * 40, life: 9, max: 9, gravity: 60,
+          // Faint, so the question on top remains readable.
+          image: sweet.image, round: false, alpha: 0.4,
+        });
+      }
+    }
+
+    this.rings = this.rings.filter((r) => (r.life -= dt) > 0);
+    for (const r of this.rings) {
+      const t = 1 - r.life / r.max;
+      ctx.globalAlpha = 1 - t;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 14 * (1 - t);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius * (1 - (1 - t) ** 3), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    this.particles = this.particles.filter((p) => (p.life -= dt) > 0 && p.y < innerHeight + 80);
+    for (const p of this.particles) {
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.spin * dt;
+      ctx.save();
+      ctx.globalAlpha = Math.min(p.alpha, (p.life / p.max) * 2.5);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.image) {
+        ctx.drawImage(p.image, -p.size / 2, -p.size / 2, p.size, p.size);
+      } else {
+        ctx.fillStyle = p.color!;
+        ctx.beginPath();
+        if (p.round) ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        else ctx.rect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    if (this.particles.length || this.rings.length || this.raining) {
+      requestAnimationFrame(this.frame);
+    } else {
+      this.running = false;
+      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+  };
+}

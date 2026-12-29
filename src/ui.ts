@@ -1,0 +1,106 @@
+// Pieces shared by every screen.
+import { Sound } from './audio.ts';
+import { Fx } from './fx.ts';
+import { load, save } from './storage.ts';
+
+/** Ignore taps this soon after a question appears: they are double taps, not answers. */
+export const TAP_GUARD = 150;
+/** Missing-factor questions get more time for the same reward. */
+export const HOLE_ALLOWANCE = 1.5;
+export const PARTY = ['#ffcc4d', '#ff7fa6', '#9ccc72', '#a57be0', '#ffffff'];
+
+export const app = document.querySelector<HTMLDivElement>('#app')!;
+export const back = new Fx(document.querySelector<HTMLCanvasElement>('#fx-back')!);
+export const front = new Fx(document.querySelector<HTMLCanvasElement>('#fx-front')!);
+export const data = load();
+export const sound = new Sound();
+sound.muted = data.muted;
+
+export const $ = <T extends HTMLElement = HTMLElement>(sel: string) => app.querySelector<T>(sel)!;
+
+export const screen = {
+  /** Physical keyboard handler of the current screen. */
+  onKey: (_key: string): void => {},
+  /** Tears down the current screen's timers. */
+  leave: (): void => {},
+};
+
+addEventListener('pointerdown', () => sound.unlock(), true);
+addEventListener('keydown', (e) => {
+  sound.unlock();
+  if ((e.repeat && !e.key.startsWith('Arrow')) || e.ctrlKey || e.metaKey || e.altKey) return;
+  // Let a focused button handle its own activation keys.
+  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement instanceof HTMLButtonElement) return;
+  // Accept full-width digits typed while a Japanese IME is on.
+  screen.onKey(e.key.normalize('NFKC'));
+});
+
+export function show(html: string): void {
+  screen.leave();
+  screen.leave = () => {};
+  screen.onKey = () => {};
+  document.body.classList.remove('fever');
+  back.clear();
+  front.clear();
+  app.innerHTML = `${html}<button class="mute" type="button"></button>`;
+  const mute = $<HTMLButtonElement>('.mute');
+  const label = () => {
+    mute.textContent = sound.muted ? '音 OFF' : '音 ON';
+    mute.setAttribute('aria-pressed', String(!sound.muted));
+  };
+  label();
+  mute.onclick = () => {
+    data.muted = sound.muted = !sound.muted;
+    save(data);
+    label();
+    mute.blur();
+  };
+}
+
+/** Roll a number up to its new value. Returns a function that stops the animation. */
+export function countUp(el: HTMLElement, from: number, to: number, ms: number): () => void {
+  const start = performance.now();
+  let raf = 0;
+  const tick = (now: number) => {
+    const t = Math.min(1, Math.max(0, (now - start) / ms));
+    el.textContent = Math.round(from + (to - from) * (1 - (1 - t) ** 2)).toLocaleString();
+    if (t < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
+}
+
+/** Flash a word over the current screen's `.praise` element. */
+export function praise(text: string, big = false): void {
+  const el = $('.praise');
+  el.textContent = text;
+  el.classList.toggle('big', big);
+  el.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(.2) rotate(-14deg)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) scale(1.2) rotate(-5deg)', opacity: 1, offset: 0.2 },
+      { transform: 'translate(-50%, -50%) scale(1) rotate(-5deg)', opacity: 1, offset: 0.7 },
+      { transform: 'translate(-50%, -50%) scale(1.1) rotate(-5deg)', opacity: 0 },
+    ],
+    { duration: big ? 1100 : 750, easing: 'ease-out' },
+  );
+}
+
+/** Show a rising label at a page position. */
+export function floatText(text: string, x: number, y: number, big = false): void {
+  const el = document.createElement('span');
+  el.className = big ? 'float big' : 'float';
+  el.textContent = text;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  app.append(el);
+  el.animate(
+    [
+      { transform: 'translate(-50%, -30%) scale(.5)', opacity: 0 },
+      { transform: 'translate(-50%, -70%) scale(1.15)', opacity: 1, offset: 0.25 },
+      { transform: 'translate(-50%, -100%)', opacity: 1, offset: 0.6 },
+      { transform: 'translate(-50%, -160%)', opacity: 0 },
+    ],
+    { duration: big ? 1100 : 800, easing: 'ease-out' },
+  ).onfinish = () => el.remove();
+}
