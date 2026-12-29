@@ -288,62 +288,25 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
   .showcase li, .jar { animation: none !important; }
 }
 
-/* Merge puzzle */
-.merge {
-  height: 100%;
-  display: grid;
-  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
-  gap: 6px;
-  padding: calc(58px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+/* Coins */
+.coin {
+  display: inline-block;
+  width: 1em; height: 1em;
+  margin-right: .25em;
+  border: .14em solid #e09a00;
+  border-radius: 50%;
+  background: #ffcc4d;
+  vertical-align: -.14em;
 }
+.purse { font-size: clamp(20px, 3.4vh, 28px); font-weight: 600; line-height: 1.3; text-align: center; }
+.purse.earned { padding: .2em .9em; border-radius: 1.4em; background: var(--paper); color: #4a2238; }
+.primary .coin { margin-left: .5em; }
+
+/* Pop puzzle */
 .field { position: relative; min-height: 0; }
 .field canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .field .praise { font-size: clamp(28px, min(6vh, 8vw), 60px); }
 .field .praise.big { font-size: clamp(34px, min(8vh, 11vw), 80px); }
-.ask { display: flex; flex-direction: column; gap: 8px; width: min(100%, 620px); margin: 0 auto; }
-.ladder { display: flex; justify-content: center; gap: 1%; }
-.ladder img { width: min(9%, 44px); aspect-ratio: 1; }
-.ladder .unknown { filter: brightness(0); opacity: .22; }
-.supply { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.stock { display: flex; gap: 5px; }
-.stock span { width: clamp(32px, 5vh, 46px); aspect-ratio: 1; padding: 4px; border-radius: 12px; background: rgb(255 255 255 / .5); }
-.stock span:first-child { background: var(--paper); box-shadow: 0 0 0 3px var(--berry); }
-.stock img { width: 100%; height: 100%; display: block; }
-.charge { flex: 1; max-width: 260px; display: flex; align-items: center; gap: 6px; }
-.charge img { width: 32px; }
-.charge i { flex: 1; height: 14px; border-radius: 7px; background: rgb(255 255 255 / .6); overflow: hidden; }
-.charge b { display: block; height: 100%; width: 0; border-radius: 7px; background: #ffb81f; transition: width .25s; }
-.order { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.prizes { display: flex; }
-.prizes img { width: clamp(32px, 6vh, 60px); aspect-ratio: 1; }
-.merge .formula { font-size: clamp(38px, min(10vw, 7vh), 76px); }
-.merge .note { text-align: center; font-size: 16px; }
-.merge .choices { grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
-.merge .choices button { height: clamp(62px, 11vh, 120px); border-radius: 20px; font-size: clamp(30px, min(8vw, 6vh), 60px); }
-
-@media (orientation: landscape) {
-  .merge {
-    grid-template: minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 24px;
-    max-width: 1300px;
-    margin: 0 auto;
-    padding: 10px max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left));
-  }
-  .field { height: 100%; }
-  .ask { gap: clamp(4px, 1.6vh, 16px); padding-top: 44px; }
-  .merge .score { left: 75%; }
-  .merge .formula { font-size: clamp(34px, min(6vw, 11vh), 88px); }
-  .merge .choices { grid-template-columns: 1fr 1fr; }
-  .merge .choices button { height: clamp(48px, 17vh, 170px); font-size: clamp(32px, min(6vw, 10vh), 84px); }
-}
-@media (orientation: landscape) and (max-height: 420px) {
-  .merge .ladder { display: none; }
-}
-.result .ladder { width: min(100%, 520px); }
-.biggest { width: min(22vh, 40vw, 200px); }
-
-/* Pop puzzle */
 .pop {
   height: 100%;
   display: grid;
@@ -400,7 +363,7 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
   .pop .status { gap: 10px; font-size: 16px; white-space: nowrap; }
   .pop .orders { flex-direction: column; justify-content: flex-end; gap: 10px; }
   .pop .orders .formula { flex: none; font-size: 36px; padding-inline: .2em; }
-  .pop .field { grid-column: 2; grid-row: 1 / 3; height: auto; margin-top: 48px; }
+  .pop .field { grid-column: 2; grid-row: 1 / 3; margin-top: 48px; }
 }
 /* Sweets fade in as they fall, instead of being cut off at the canvas edge. */
 .pop .field canvas { mask-image: linear-gradient(transparent, #000 22px); -webkit-mask-image: linear-gradient(transparent, #000 22px); }
@@ -460,4 +423,12 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
   .title { gap: 8px; padding: 8px; }
   .title h1 { font-size: 40px; }
   .title .primary, .title .secondary { min-height: 52px; font-size: 18px; padding: 0 20px; }
+}
+
+@media (orientation: portrait) and (max-height: 760px) {
+  .result { gap: 8px; padding: 56px 12px 12px; }
+  .showcase { --cell: min(14vw, 7.6vh); }
+  .result .actions { gap: 12px 10px; }
+  .result .primary { min-height: 58px; font-size: 22px; }
+  .result .secondary { min-height: 50px; font-size: 18px; }
 }

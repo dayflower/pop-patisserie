@@ -106,31 +106,9 @@ export function pickSweet(tier: Tier, previous?: Sweet): Sweet {
   return from[Math.floor(Math.random() * from.length)];
 }
 
-const weddingCake = `
-  <path d="M12 66h76v18c0 3-2 5-5 5H17c-3 0-5-2-5-5z" fill="#ffe3ec"/>
-  <path d="M12 66h76v7c-4 6-9 6-13 0-4 6-9 6-13 0-4 6-8 6-12 0-4 6-8 6-12 0-4 6-9 6-13 0-4 6-9 6-13 0z" fill="#fff"/>
-  <path d="M24 44h52v22H24z" fill="#ffc2d4"/>
-  <path d="M24 44h52v6c-4 6-9 6-13 0-4 6-9 6-13 0-4 6-9 6-13 0-4 6-9 6-13 0z" fill="#fff"/>
-  <path d="M35 25h30v19H35z" fill="#ffe3ec"/>
-  <path d="M35 25h30v5c-3 6-7 6-10 0-3 6-7 6-10 0-3 6-7 6-10 0z" fill="#fff"/>
-  ${dots([[22, 81], [36, 81], [50, 81], [64, 81], [78, 81], [34, 60], [50, 60], [66, 60]], 3, '#ffcc4d')}
-  <path d="M50 25C38 17 38 7 44 6c3 0 5 2 6 4 1-2 3-4 6-4 6 1 6 11-6 19z" fill="#e2264d"/>`;
-
 const star = `
   <path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z" fill="#ffcc4d" stroke="#fff" stroke-width="5"/>
   <path d="M38 48v6M62 48v6M42 63c5 5 11 5 16 0" stroke="${INK}" stroke-width="5" fill="none"/>`;
 
-/** Merge order of the puzzle, smallest first. `disc` is the round base that shows its true size. */
-export const LADDER: { sweet: Sweet; disc: string }[] = [
-  { sweet: SWEETS[2], disc: '#ffe08a' },
-  { sweet: SWEETS[0], disc: '#ffb37a' },
-  { sweet: SWEETS[3], disc: '#ffd3df' },
-  { sweet: SWEETS[4], disc: '#dff0b8' },
-  { sweet: SWEETS[5], disc: '#dfcdfa' },
-  { sweet: SWEETS[6], disc: '#ff8f9f' },
-  { sweet: SWEETS[7], disc: '#8fd6e8' },
-  { sweet: SWEETS[8], disc: '#f2a65a' },
-  { sweet: SWEETS[9], disc: '#5fc2a8' },
-  { sweet: make('cake', 'ウェディングケーキ', ['#ffffff', '#ffc2d4', '#ffcc4d', '#e2264d'], weddingCake), disc: '#c65b8a' },
-];
-export const STAR = { sweet: make('special', 'なんでもスター', ['#ffcc4d', '#fff3b0', '#ffffff'], star), disc: '#7f4fc9' };
+/** Star bomb of the pop puzzle. */
+export const STAR = { sweet: make('special', 'スター爆弾', ['#ffcc4d', '#fff3b0', '#ffffff'], star), disc: '#7f4fc9' };

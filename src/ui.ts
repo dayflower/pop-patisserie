@@ -57,6 +57,8 @@ export function show(html: string): void {
   };
 }
 
+export const coins = (n: number): string => `<i class="coin" aria-hidden="true"></i>コイン ${n}枚`;
+
 /** Roll a number up to its new value. Returns a function that stops the animation. */
 export function countUp(el: HTMLElement, from: number, to: number, ms: number): () => void {
   const start = performance.now();

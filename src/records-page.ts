@@ -57,7 +57,7 @@ function headline(points: Point[]): string {
   const change = speedChange(points);
   if (!change) {
     return `<p class="lead">${points.length ? '最初の記録がとれました。' : 'まだ記録がありません。'}</p>
-      <p>「20問アタック」を週に1回くらい遊ぶと、速さの変化がここに出ます。</p>`;
+      <p>「20問アタック」を遊ぶたびに、速さの変化がここに出ます。</p>`;
   }
   const { before, after, tentative } = change;
   // Ordinary round-to-round variation is not worth calling progress or decline.
@@ -107,7 +107,7 @@ export function showRecords(exit: () => void): void {
       </section>
       <section>
         <h2>記録を消す</h2>
-        <p>この端末の速さの記録、自己ベスト、集めたお菓子を全部消して、最初の状態に戻します。大人が試したあと、お子さんに渡す前に使ってください。</p>
+        <p>この端末の速さの記録、自己ベスト、コインを全部消して、最初の状態（コイン3枚）に戻します。大人が試したあと、お子さんに渡す前に使ってください。</p>
         <div class="erase"><button class="ask-erase" type="button">記録を消す</button></div>
       </section>
     </main>`);

@@ -1,4 +1,4 @@
-// Circle physics shared by the puzzle modes. No DOM, so it can be simulated in tests.
+// Circle physics for the pop puzzle. No DOM, so it can be simulated in tests.
 // Units: the jar is 1 wide, y grows downwards and y = 0 is the rim.
 
 export const STEP = 1 / 120;

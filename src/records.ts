@@ -1,7 +1,7 @@
 // What the page for parents reports. No DOM, so the arithmetic can be tested.
 import { factKey, median, type Stats } from './game.ts';
 
-export type Mode = 'pop' | 'merge' | 'quiz';
+export type Mode = 'pop' | 'quiz';
 
 /** One finished game. */
 export interface LogEntry {

@@ -4,21 +4,25 @@ import { STEP } from './physics.ts';
 import { blastPoints, Board, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, WIDE_BONUS, type Sphere } from './pop.ts';
 import { logGame } from './records.ts';
 import { save } from './storage.ts';
-import { LADDER, STAR } from './sweets.ts';
-import { $, app, countUp, data, floatText, front, PARTY, praise, screen, show, sound } from './ui.ts';
+import { STAR, SWEETS } from './sweets.ts';
+import { $, app, coins, countUp, data, floatText, front, PARTY, praise, screen, show, sound } from './ui.ts';
 
 /** Colour groups, each with its own sweet so that colour is never the only cue. */
 const LOOKS = [
-  { sweet: LADDER[2].sweet, disc: '#ff9dbb' },
-  { sweet: LADDER[3].sweet, disc: '#b9e07f' },
-  { sweet: LADDER[4].sweet, disc: '#c9abf5' },
-  { sweet: LADDER[0].sweet, disc: '#ffd35c' },
+  { sweet: SWEETS[3], disc: '#ff9dbb' },
+  { sweet: SWEETS[4], disc: '#b9e07f' },
+  { sweet: SWEETS[5], disc: '#c9abf5' },
+  { sweet: SWEETS[2], disc: '#ffd35c' },
 ];
 /** Delay between rings of a blast, so it visibly ripples outwards. */
 const RIPPLE = 45;
 /** Show the way after this much hesitation or this many misses. */
 const HINT_AFTER = 9000;
 const HINT_MISSES = 2;
+/** Wait after the latest miss, so that thinking beats tapping at random. */
+const HINT_DELAY = 3000;
+/** Answers that were pointed out earn less than recalled ones. */
+const HINT_FACTOR = 0.5;
 const LONGEST_RECALL = 15000;
 /** Guidance for the very first moves, one line per move. */
 const LESSONS = [
@@ -28,7 +32,13 @@ const LESSONS = [
   '残した式は、得点がどんどんアップ！',
 ];
 
-export function playPop(exit: () => void): void {
+/** `earn` starts the mode where coins are won. */
+export function playPop(exit: () => void, earn: () => void): void {
+  if (data.coins <= 0) {
+    earn();
+    return;
+  }
+  let paid = false;
   const shape = innerWidth > innerHeight ? WIDE : TALL;
   const board = new Board(shape, data.popStats);
   const view = { left: -0.025, top: -0.01, width: 1.05, height: shape.height + 0.035 };
@@ -36,6 +46,7 @@ export function playPop(exit: () => void): void {
   let score = 0;
   let combo = 0;
   let misses = 0;
+  let missedAt = 0;
   let correctCount = 0;
   let missCount = 0;
   let biggest = 0;
@@ -139,6 +150,9 @@ export function playPop(exit: () => void): void {
     const depth = Math.max(...hits.map((h) => h.depth));
     const stars = hits.filter((h) => h.body.star).length;
     biggest = Math.max(biggest, count);
+    // Pay with the first move, so opening the game by accident costs nothing.
+    if (!paid) data.coins--;
+    paid = true;
     moves--;
     correctCount++;
     if (count >= REFUND_BLAST) moves++;
@@ -154,7 +168,7 @@ export function playPop(exit: () => void): void {
     later(() => board.refill(), depth * RIPPLE + 30);
 
     const at = toPage(body);
-    const points = blastPoints(count, multiplier(combo) * bonus);
+    const points = blastPoints(count, multiplier(combo) * bonus) * (helped ? HINT_FACTOR : 1);
     floatText(`+${points.toLocaleString()}`, at.x, at.y, count >= STAR_BLAST);
     gain(points);
     sound.correct(count >= STAR_BLAST ? 'cake' : count >= 3 ? 'macaron' : 'cookie', combo);
@@ -184,6 +198,7 @@ export function playPop(exit: () => void): void {
   const miss = (body: Sphere | null) => {
     combo = nextCombo(combo, false);
     misses++;
+    missedAt = performance.now();
     missCount++;
     if (body) {
       // Teach what this number is, instead of just saying no.
@@ -219,7 +234,7 @@ export function playPop(exit: () => void): void {
       const mid = toPage({ x: 0.5, y: shape.height / 2 });
       front.burst(mid.x, mid.y, PARTY, 200, Math.max(innerWidth, innerHeight));
     }, 250 + rest.length * 55);
-    later(() => showPopResult(score, biggest, exit), 1250 + rest.length * 55);
+    later(() => showPopResult(score, biggest, exit, earn), 1250 + rest.length * 55);
   };
 
   // ---- Drawing ----
@@ -281,7 +296,12 @@ export function playPop(exit: () => void): void {
     ctx.strokeStyle = '#fffdf8';
     ctx.stroke();
 
-    if (!ended && (misses >= HINT_MISSES || now - solvedAt > HINT_AFTER)) hinted[0] = hinted[1] = true;
+    const stuck = (misses >= HINT_MISSES && now - missedAt > HINT_DELAY) || now - solvedAt > HINT_AFTER;
+    // The first lesson already points at the answer, at no cost.
+    if (!ended && !hinted[0] && lesson !== 0 && stuck) {
+      hinted[0] = hinted[1] = true;
+      $('.coach').textContent = '光っているのが答え（得点は半分）';
+    }
     // Join sweets that would go off together, so the groups are obvious.
     ctx.lineWidth = shape.radius * 0.95;
     for (const [a, b] of board.links()) {
@@ -374,7 +394,7 @@ export function playPop(exit: () => void): void {
   raf = requestAnimationFrame(frame);
 }
 
-function showPopResult(score: number, biggest: number, exit: () => void): void {
+function showPopResult(score: number, biggest: number, exit: () => void, earn: () => void): void {
   const previous = data.popBest;
   const record = previous > 0 && score > previous;
   data.popBest = Math.max(previous, score);
@@ -387,8 +407,9 @@ function showPopResult(score: number, biggest: number, exit: () => void): void {
       <p class="total">0</p>
       <p class="best">最大 ${biggest}個 まとめてドカン！</p>
       ${goal ? `<p class="best">${goal}</p>` : ''}
+      <p class="purse">${coins(data.coins)}</p>
       <div class="actions">
-        <button class="primary" type="button">もう1回</button>
+        <button class="primary" type="button">${data.coins > 0 ? 'もう1回' : '20問でコインをゲット'}</button>
         <button class="secondary" type="button">おわる</button>
       </div>
     </main>`);
@@ -402,7 +423,7 @@ function showPopResult(score: number, biggest: number, exit: () => void): void {
     stopCount();
     clearTimeout(party);
   };
-  const again = () => playPop(exit);
+  const again = () => playPop(exit, earn);
   $('.primary').onclick = again;
   $('.secondary').onclick = exit;
   const openedAt = performance.now();

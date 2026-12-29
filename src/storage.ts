@@ -1,6 +1,8 @@
 import type { Stats } from './game.ts';
 import type { LogEntry } from './records.ts';
 
+/** Enough to find out that the pop puzzle is fun before having to earn a turn. */
+const START_COINS = 3;
 const KEY = 'pop-patisserie:v1';
 
 export interface Save {
@@ -14,9 +16,8 @@ export interface Save {
   popTaught: boolean;
   /** Kept apart from `stats`: finding a sweet takes longer than picking a card. */
   popStats: Stats;
-  mergeBest: number;
-  /** Largest sweet ever made in the merge puzzle; -1 if none. */
-  mergeTop: number;
+  /** Earned with 20 questions, spent on the pop puzzle. */
+  coins: number;
   /** Finished games, for the page for parents. */
   log: LogEntry[];
 }
@@ -24,7 +25,7 @@ export interface Save {
 export const emptySave = (): Save => ({
   muted: false, stats: {}, bestScore: 0, lastRound: [],
   popBest: 0, popTaught: false, popStats: {},
-  mergeBest: 0, mergeTop: -1, log: [],
+  coins: START_COINS, log: [],
 });
 
 export function load(): Save {

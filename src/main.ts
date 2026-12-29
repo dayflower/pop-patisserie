@@ -6,19 +6,24 @@ import {
   pointsFor, reactionTime, recordAnswer, scheduleRetry, sweetsFor, tierFor, type Question,
 } from './game.ts';
 import { Jar } from './jar.ts';
-import { playMerge } from './merge-mode.ts';
 import { playPop } from './pop-mode.ts';
 import { logGame } from './records.ts';
 import { showRecords } from './records-page.ts';
 import { save } from './storage.ts';
 import { pickSweet, SWEETS, type Sweet } from './sweets.ts';
-import { $, app, back, countUp, data, front, HOLE_ALLOWANCE, PARTY, screen, show, sound, TAP_GUARD } from './ui.ts';
+import { $, app, back, coins, countUp, data, front, HOLE_ALLOWANCE, PARTY, screen, show, sound, TAP_GUARD } from './ui.ts';
 
+/** Coins for finishing a round, however many answers were wrong. */
+const QUIZ_COINS = 3;
+const RECORD_COINS = 1;
 const NEXT_DELAY = 260;
 const MISS_DELAY = 1700;
 const FUSE = 380;
 const BOOM_DELAY = 1250;
 const PRAISE = { cookie: 'NICE!', macaron: 'GREAT!', cake: 'EXCELLENT!', special: 'REVENGE!!' };
+
+/** Opens the 20 questions instead when there is no coin left. */
+const startPop = () => playPop(showTitle, play);
 
 function showTitle(): void {
   show(`
@@ -28,10 +33,11 @@ function showTitle(): void {
       </div>
       <h1>Pop Pâtisserie</h1>
       <div class="actions">
-        <button class="primary" type="button">はじけるパティスリー</button>
-        <button class="secondary merge-start" type="button">くっつけパティスリー</button>
-        <button class="secondary quiz-start" type="button">20問アタック</button>
+        ${data.coins > 0
+          ? '<button class="primary" type="button">はじけるパティスリー</button><button class="secondary quiz-start" type="button">20問アタック</button>'
+          : '<button class="primary quiz-start" type="button">20問アタック</button>'}
       </div>
+      <p class="purse">${data.coins > 0 ? coins(data.coins) : `20問でコイン${QUIZ_COINS}枚！<br>はじけるパティスリーで遊べるよ`}</p>
       <button class="parents" type="button">おうちの人へ（長押し）</button>
     </main>`);
   // A long press keeps children from landing on a page about their speed by accident.
@@ -53,12 +59,10 @@ function showTitle(): void {
     if (e.detail === 0) open();
   });
   screen.leave = () => clearTimeout(hold);
-  const start = () => playPop(showTitle);
-  $('.primary').onclick = start;
-  $('.merge-start').onclick = () => playMerge(showTitle);
+  $('.primary').onclick = startPop;
   $('.quiz-start').onclick = play;
   screen.onKey = (key) => {
-    if (key === 'Enter' || key === ' ') start();
+    if (key === 'Enter' || key === ' ') startPop();
   };
 }
 
@@ -360,6 +364,8 @@ function play(): void {
 function showResult(made: Sweet[], bestCombo: number, score: number): void {
   const record = data.bestScore > 0 && score > data.bestScore;
   data.bestScore = Math.max(data.bestScore, score);
+  const earned = QUIZ_COINS + (record ? RECORD_COINS : 0);
+  data.coins += earned;
   save(data);
   const order = { special: 0, cake: 1, macaron: 2, cookie: 3 };
   const shelf = [...made].sort((a, b) => order[a.tier] - order[b.tier]);
@@ -371,9 +377,11 @@ function showResult(made: Sweet[], bestCombo: number, score: number): void {
         ${shelf.map((s, i) => `<li style="--i:${i}"><img src="${s.src}" alt="${s.name}"></li>`).join('')}
       </ul>
       <p class="best">最高 ${bestCombo} COMBO ・ 自己ベスト ${data.bestScore.toLocaleString()}</p>
+      <p class="purse earned"><i class="coin" aria-hidden="true"></i>+${earned}枚 ゲット！${record ? '（ベスト +1）' : ''} いま ${data.coins}枚</p>
       <div class="actions">
-        <button class="primary" type="button">もう1回</button>
-        <button class="secondary" type="button">おわる</button>
+        <button class="primary" type="button">はじけるパティスリーへ</button>
+        <button class="secondary again" type="button">もう1回</button>
+        <button class="secondary exit" type="button">おわる</button>
       </div>
     </main>`);
   sound.finish();
@@ -389,12 +397,13 @@ function showResult(made: Sweet[], bestCombo: number, score: number): void {
     timers.forEach(clearTimeout);
     stopCount();
   };
-  $('.primary').onclick = play;
-  $('.secondary').onclick = showTitle;
+  $('.primary').onclick = startPop;
+  $('.again').onclick = play;
+  $('.exit').onclick = showTitle;
   // Ignore keys briefly so a leftover keystroke cannot skip the showcase.
   const openedAt = performance.now();
   screen.onKey = (key) => {
-    if (performance.now() - openedAt > 500 && (key === 'Enter' || key === ' ')) play();
+    if (performance.now() - openedAt > 500 && (key === 'Enter' || key === ' ')) startPop();
   };
 }
 

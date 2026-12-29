@@ -77,12 +77,6 @@ export class Sound {
     if (tier === 'special') [0, 1, 2, 3, 5].forEach((s, i) => this.tone(pitch(s + 5), 0.2 + i * 0.06, 0.4, 0.2));
   }
 
-  merge(level: number, chain: number): void {
-    this.correct(level < 3 ? 'cookie' : level < 6 ? 'macaron' : 'cake', level + chain * 2 - 1);
-    if (level >= 6) this.tone(110, 0, 0.5, 0.8, 'sine', 36);
-    if (level >= 7) this.fever();
-  }
-
   gold(): void {
     [7, 9, 10, 12].forEach((s, i) => this.tone(pitch(s), i * 0.05, 0.3, 0.14, 'sine'));
   }
