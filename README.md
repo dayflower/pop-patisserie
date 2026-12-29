@@ -12,6 +12,12 @@ npm test
 npm run build    # Static files in dist/
 ```
 
+Or serve the production build with Docker at http://localhost:8080:
+
+```sh
+docker compose up -d --build
+```
+
 Pick one of four cards by touch or mouse, or type the answer on a keyboard.
 
 ## Modes
