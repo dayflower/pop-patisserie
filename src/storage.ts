@@ -1,7 +1,8 @@
 import type { Stats } from './game.ts';
 import { isLang, t, type Lang } from './i18n.ts';
-import type { Tops } from './ranking.ts';
+import { emptyTops, type Tops } from './ranking.ts';
 import type { LogEntry } from './records.ts';
+import type { Level, Stage } from './suika.ts';
 
 /** Enough to find out that the pop puzzle is fun before having to earn a turn. */
 const START_COINS = 3;
@@ -32,18 +33,22 @@ export interface Save {
   popTaught: boolean;
   /** Kept apart from `stats`: finding a sweet takes longer than picking a card. */
   popStats: Stats;
-  /** Earned with 20 questions, spent on the pop puzzle. */
+  /** Earned with 20 questions, spent on the other games. */
   coins: number;
   /** Finished games, for the page for parents. */
   log: LogEntry[];
   /** Best scores of each mode, highest first. */
   tops: Tops;
+  /** Latest choice in the merging game. */
+  suikaStage: Stage;
+  suikaLevel: Level;
 }
 
 export const emptySave = (): Save => ({
   muted: false, stats: {}, lastRound: [],
   popTaught: false, popStats: {},
-  coins: START_COINS, log: [], tops: { pop: [], quiz: [] },
+  coins: START_COINS, log: [], tops: emptyTops(),
+  suikaStage: 'mix', suikaLevel: 'easy',
 });
 
 /** Player 1 keeps the key used before there were several players, so old progress stays theirs. */
@@ -117,7 +122,7 @@ export function load(id: number): Save {
     // A single best score per mode was kept before there were rankings.
     const { bestScore = 0, popBest = 0, ...saved } = JSON.parse(localStorage.getItem(saveKey(id)) ?? '{}');
     const top = (score: number) => (score > 0 ? [{ score, t: null }] : []);
-    return { ...emptySave(), ...saved, tops: { pop: top(popBest), quiz: top(bestScore), ...saved.tops } };
+    return { ...emptySave(), ...saved, tops: { ...emptyTops(), pop: top(popBest), quiz: top(bestScore), ...saved.tops } };
   } catch {
     return emptySave();
   }

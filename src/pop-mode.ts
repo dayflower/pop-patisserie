@@ -1,12 +1,13 @@
 import { calmMotion } from './fx.ts';
 import { FEVER_COMBO, multiplier, nextCombo, personalPace, recordAnswer, tierFor } from './game.ts';
+import { showCoinResult } from './coin-result.ts';
 import { t } from './i18n.ts';
+import { Jar } from './jar.ts';
 import { STEP } from './physics.ts';
 import { blastPoints, Board, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, WIDE_BONUS, type Sphere } from './pop.ts';
-import { rankResult } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { STAR, SWEETS } from './sweets.ts';
-import { $, app, coins, countUp, data, floatText, front, PARTY, praise, save, screen, show, sound } from './ui.ts';
+import { $, app, countUp, data, floatText, front, PARTY, praise, save, screen, show, sound } from './ui.ts';
 
 /** Colour groups, each with its own sweet so that colour is never the only cue. */
 const LOOKS = [
@@ -37,7 +38,6 @@ export function playPop(exit: () => void, earn: () => void): void {
   let paid = false;
   const shape = innerWidth > innerHeight ? WIDE : TALL;
   const board = new Board(shape, data.popStats);
-  const view = { left: -0.025, top: -0.01, width: 1.05, height: shape.height + 0.035 };
   let moves = START_MOVES;
   let score = 0;
   let combo = 0;
@@ -72,20 +72,10 @@ export function playPop(exit: () => void, earn: () => void): void {
     </main>`);
 
   const canvas = $<HTMLCanvasElement>('.field canvas');
-  const ctx = canvas.getContext('2d')!;
+  const jar = new Jar(canvas, shape.height, 0.01);
+  const { ctx } = jar;
+  const toPage = jar.toPage.bind(jar);
   const orderLabels = app.querySelectorAll<HTMLElement>('.orders .formula');
-
-  const layout = () => {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    const scale = Math.max(1, Math.min(w / view.width, h / view.height));
-    return { scale, x: (w - view.width * scale) / 2 - view.left * scale, y: (h - view.height * scale) / 2 - view.top * scale };
-  };
-  const toPage = (b: { x: number; y: number }) => {
-    const box = canvas.getBoundingClientRect();
-    const v = layout();
-    return { x: box.x + v.x + b.x * v.scale, y: box.y + v.y + b.y * v.scale, scale: v.scale };
-  };
 
   const renderBonus = () => {
     orderLabels.forEach((el, i) => {
@@ -237,7 +227,7 @@ export function playPop(exit: () => void, earn: () => void): void {
       const mid = toPage({ x: 0.5, y: shape.height / 2 });
       front.burst(mid.x, mid.y, PARTY, 200, Math.max(innerWidth, innerHeight));
     }, 250 + rest.length * 55);
-    later(() => showPopResult(score, biggest, exit, earn), 1250 + rest.length * 55);
+    later(() => showCoinResult('pop', score, t.popBest(biggest), () => playPop(exit, earn), exit), 1250 + rest.length * 55);
   };
 
   // ---- Drawing ----
@@ -273,31 +263,7 @@ export function playPop(exit: () => void, earn: () => void): void {
   };
 
   const draw = (now: number) => {
-    const dpr = Math.min(devicePixelRatio, 2);
-    const w = Math.round(canvas.clientWidth * dpr);
-    const h = Math.round(canvas.clientHeight * dpr);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    const v = layout();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.setTransform(v.scale * dpr, 0, 0, v.scale * dpr, v.x * dpr, v.y * dpr);
-    const wall = 0.01;
-    ctx.beginPath();
-    ctx.moveTo(-wall, 0);
-    ctx.lineTo(-wall, shape.height - 0.03);
-    ctx.quadraticCurveTo(-wall, shape.height + wall, 0.03, shape.height + wall);
-    ctx.lineTo(0.97, shape.height + wall);
-    ctx.quadraticCurveTo(1 + wall, shape.height + wall, 1 + wall, shape.height - 0.03);
-    ctx.lineTo(1 + wall, 0);
-    ctx.fillStyle = 'rgb(255 255 255 / .4)';
-    ctx.fill();
-    ctx.lineWidth = 0.014;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#fffdf8';
-    ctx.stroke();
+    jar.draw();
 
     const stuck = (misses >= HINT_MISSES && now - missedAt > HINT_DELAY) || now - solvedAt > HINT_AFTER;
     // The first lesson already points at the answer, at no cost.
@@ -395,38 +361,4 @@ export function playPop(exit: () => void, earn: () => void): void {
   if (lesson < 0) praise(t.tapAnswer);
   sound.startMusic();
   raf = requestAnimationFrame(frame);
-}
-
-function showPopResult(score: number, biggest: number, exit: () => void, earn: () => void): void {
-  const { record, ranked, heading, goal, podium } = rankResult('pop', score);
-  show(`
-    <main class="result">
-      <h2>${heading}</h2>
-      <p class="total">0</p>
-      <p class="best">${t.popBest(biggest)}</p>
-      ${goal ? `<p class="best">${goal}</p>` : ''}
-      ${podium}
-      <p class="purse">${coins(data.coins)}</p>
-      <div class="actions">
-        <button class="primary" type="button">${data.coins > 0 ? t.again : t.earnCoins}</button>
-        <button class="secondary" type="button">${t.exit}</button>
-      </div>
-    </main>`);
-  sound.finish();
-  const stopCount = countUp($('.total'), 0, score, 900);
-  const party = window.setTimeout(() => {
-    front.burst(innerWidth / 2, innerHeight * 0.4, PARTY, record ? 260 : ranked ? 190 : 120, record ? 1700 : ranked ? 1400 : 1100);
-    if (record) sound.fever();
-  }, 900);
-  screen.leave = () => {
-    stopCount();
-    clearTimeout(party);
-  };
-  const again = () => playPop(exit, earn);
-  $('.primary').onclick = again;
-  $('.secondary').onclick = exit;
-  const openedAt = performance.now();
-  screen.onKey = (key) => {
-    if (performance.now() - openedAt > 500 && (key === 'Enter' || key === ' ')) again();
-  };
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
+import { emptyTops } from '../src/ranking.ts';
 import { addPlayer, emptySave, load, loadLang, loadRoster, removePlayer, save, saveLang } from '../src/storage.ts';
 
 const store = new Map<string, string>();
@@ -51,10 +52,18 @@ test('a broken roster falls back to a usable one', () => {
 test('best scores saved before there were rankings become first places', () => {
   store.set('pop-patisserie:v1', JSON.stringify({ bestScore: 700, popBest: 0 }));
   const data = load(1);
-  assert.deepEqual(data.tops, { pop: [], quiz: [{ score: 700, t: null }] });
+  assert.deepEqual(data.tops, { ...emptyTops(), quiz: [{ score: 700, t: null }] });
   data.tops.quiz.unshift({ score: 900, t: 5 });
   save(1, data);
   assert.deepEqual(load(1), data);
+});
+
+test('rankings saved before the merging game gain empty lists for it', () => {
+  store.set('pop-patisserie:v1', JSON.stringify({ tops: { pop: [{ score: 5, t: 1 }], quiz: [] } }));
+  const { tops, suikaStage, suikaLevel } = load(1);
+  assert.deepEqual(tops, { ...emptyTops(), pop: [{ score: 5, t: 1 }] });
+  assert.deepEqual(tops['suika-seven-hard'], []);
+  assert.deepEqual([suikaStage, suikaLevel], ['mix', 'easy']);
 });
 
 test('the language is remembered, and an unknown one is ignored', () => {

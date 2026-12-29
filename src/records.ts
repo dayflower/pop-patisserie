@@ -1,13 +1,14 @@
 // What the page for parents reports. No DOM, so the arithmetic can be tested.
 import { factKey, median, type Stats } from './game.ts';
 
-export type Mode = 'pop' | 'quiz';
+export type Mode = 'pop' | 'quiz' | 'suika';
 
 /** One finished game. */
 export interface LogEntry {
   /** Epoch milliseconds. */
   t: number;
   mode: Mode;
+  /** Always 0 in the merging game, which asks no questions. */
   correct: number;
   misses: number;
   /** Median recall time; only measured in the 20-question mode. */

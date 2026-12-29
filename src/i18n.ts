@@ -1,5 +1,6 @@
 // Every text shown in the game, in each language. No DOM or storage, so it can be tested.
 import type { Speed } from './records.ts';
+import type { Level, Stage } from './suika.ts';
 
 export type Lang = 'ja' | 'en';
 
@@ -23,9 +24,10 @@ const ja = {
 
   // Title
   pop: 'はじけるパティスリー',
+  suika: 'くっつきスイーツ',
   quiz: '20問アタック',
   ranking: 'ランキング',
-  needCoins: (n: number): string => `20問でコイン${n}枚！<br>はじけるパティスリーで遊べるよ`,
+  needCoins: (n: number): string => `20問でコイン${n}枚！<br>ほかのゲームで遊べるよ`,
   parentsHold: 'おうちの人へ（長押し）',
   changePlayer: 'かえる',
   whoPlays: 'だれがあそぶ？',
@@ -64,7 +66,23 @@ const ja = {
   popBest: (count: number): string => `最大 ${count}個 まとめてドカン！`,
   earnCoins: '20問でコインをゲット',
 
+  // Merging game
+  stages: { mix: 'ミックス', five: '5のだん', seven: '7のだん' } as Record<Stage, string>,
+  levels: { easy: 'やさしい', hard: 'むずかしい' } as Record<Level, string>,
+  suikaRule: '同じ答えがくっつくと、つぎの数に！',
+  levelHelp: { easy: '数ごとに 色と大きさが ちがうよ', hard: '見た目が そっくり！ 計算して見分けよう' } as Record<Level, string>,
+  start: 'スタート',
+  startCost: 'コインを1枚つかうよ',
+  dropHelp: 'うごかして、はなすと落ちるよ',
+  next: 'つぎ',
+  order: 'お菓子がそだつ順番',
+  lastMerge: (value: number): string => `${value}と${value}で きえた！`,
+  jarFull: 'いっぱい！',
+  suikaBest: (value: number): string => `いちばん大きい数は ${value}！`,
+
   // Ranking
+  /** Names of the games on narrow tabs, with the places where they may break. */
+  tabs: { pop: 'はじける<wbr>パティスリー', suika: 'くっつき<wbr>スイーツ', quiz: '20問<wbr>アタック' },
   newBest: '自己ベスト更新！',
   ranked: (place: number): string => `${place}位に ランクイン！`,
   finished: 'できあがり！',
@@ -137,9 +155,10 @@ const en: Messages = {
   defaultName: (id) => `Player ${id}`,
 
   pop: 'Pop Puzzle',
+  suika: 'Sweet Merge',
   quiz: '20 Questions',
   ranking: 'High scores',
-  needCoins: (n) => `Play 20 Questions, get ${count(n, 'coin')}!<br>Then you can play Pop Puzzle`,
+  needCoins: (n) => `Play 20 Questions, get ${count(n, 'coin')}!<br>Then you can play the other games`,
   parentsHold: 'For parents (press and hold)',
   changePlayer: 'Change',
   whoPlays: 'Who is playing?',
@@ -176,6 +195,20 @@ const en: Messages = {
   popBest: (n) => `Biggest pop: ${count(n, 'sweet')}!`,
   earnCoins: 'Get coins',
 
+  stages: { mix: 'Mix', five: '× 5', seven: '× 7' },
+  levels: { easy: 'Easy', hard: 'Hard' },
+  suikaRule: 'Same answers join and make the next number',
+  levelHelp: { easy: 'Each number has its own color and size', hard: 'They look the same! Work out the answers' },
+  start: 'Start',
+  startCost: 'Uses 1 coin',
+  dropHelp: 'Move left or right, let go to drop',
+  next: 'Next',
+  order: 'How the sweets grow',
+  lastMerge: (value) => `${value} and ${value} are gone!`,
+  jarFull: 'Full!',
+  suikaBest: (value) => `Your biggest number: ${value}!`,
+
+  tabs: { pop: 'Pop Puzzle', suika: 'Sweet Merge', quiz: '20 Questions' },
   newBest: 'Your new best!',
   ranked: (place) => `${ordinal(place)} place!`,
   finished: 'All done!',

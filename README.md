@@ -28,12 +28,17 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
   tempting ones. The game lasts a number of moves, never a time.
   A miss only lowers the combo. After two misses and a pause the answers light up, for half the points.
   Each game costs one coin.
+- **Sweet merge** (`くっつきスイーツ` / `Sweet Merge`): sweets fall into a jar where the player aims them. Each carries a number or one of
+  its formulas (`3×4`), and two with the same answer merge into the next number, showing `2×6 = 3×4 = 12`. A merge scores its
+  answer; the last numbers vanish for ten times theirs. The game ends when a sweet stays above the line, and there is
+  no time limit for dropping. Three stages (mix, 5s, 7s) and two levels: on the easy one every number has its own colour and size, on the
+  hard one three numbers share them, so only the answer tells them apart. Each game costs one coin.
 - **20 questions** (`20問アタック` / `20 Questions`): a fixed-length round played in front of a growing town. Each correct answer
   adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves
   on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
-Both modes have a ranking. The result screen shows the player's own top three; the ranking page on the title
+Every mode has a ranking, and sweet merge has one for each stage and level. The result screen shows the player's own top three; the ranking page on the title
 screen shows the top five, either the player's own or those of everyone who plays on this device.
 
 The title screen also has a page for parents (long press `おうちの人へ` / `For parents`): recall speed over time from the
@@ -69,8 +74,10 @@ the top left; tap it to switch. Progress from before there were players belongs 
 ## Code
 
 - `src/game.ts`: rules (question selection, retries, combo, rewards), without DOM access
-- `src/physics.ts`: circle physics
+- `src/physics.ts`: circle physics of the pop puzzle
 - `src/pop.ts`, `src/pop-mode.ts`: rules and screen of the pop puzzle
+- `src/suika.ts`, `src/suika-mode.ts`: rules (with physics of its own) and screens of sweet merge
+- `src/jar.ts`, `src/coin-result.ts`: jar and result screen shared by the two games that cost a coin
 - `src/main.ts`: title and 20-question mode
 - `src/records.ts`, `src/records-page.ts`: play log and the page for parents
 - `src/ranking.ts`, `src/ranking-page.ts`: high scores

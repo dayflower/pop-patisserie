@@ -11,6 +11,7 @@ import { rankResult, showRanking } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { showPlayers } from './players-page.ts';
 import { showRecords } from './records-page.ts';
+import { showSuika } from './suika-mode.ts';
 import { SWEETS } from './sweets.ts';
 import { Town } from './town.ts';
 import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, PARTY, playerLabel, roster, save, screen, show, sound, TAP_GUARD, toggleLang } from './ui.ts';
@@ -28,6 +29,7 @@ const SHELLS = [['#ffcc4d', '#ffffff', '#ff7fa6'], ['#ff7fa6', '#fff3b0', '#ffff
 
 /** Opens the 20 questions instead when there is no coin left. */
 const startPop = () => playPop(showTitle, play);
+const startSuika = () => showSuika(showTitle, play);
 
 function showTitle(): void {
   show(`
@@ -38,7 +40,7 @@ function showTitle(): void {
       <h1>Pop Pâtisserie</h1>
       <div class="actions">
         ${data.coins > 0
-          ? `<button class="primary" type="button">${t.pop}</button><button class="secondary quiz-start" type="button">${t.quiz}</button>`
+          ? `<button class="primary" type="button">${t.pop}</button><button class="secondary to-suika" type="button">${t.suika}</button><button class="secondary quiz-start" type="button">${t.quiz}</button>`
           : `<button class="primary quiz-start" type="button">${t.quiz}</button>`}
         <button class="secondary to-ranking" type="button">🏆 ${t.ranking}</button>
       </div>
@@ -74,6 +76,7 @@ function showTitle(): void {
     showTitle();
   };
   $('.primary').onclick = startPop;
+  if (data.coins > 0) $('.to-suika').onclick = startSuika;
   $('.quiz-start').onclick = play;
   $('.to-ranking').onclick = () => showRanking(showTitle);
   screen.onKey = (key) => {

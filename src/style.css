@@ -363,6 +363,14 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   padding: calc(64px + env(safe-area-inset-top)) 12px 16px;
 }
 .ranking h1 { font-size: clamp(26px, 5vh, 42px); line-height: 1.1; }
+/* Three games side by side, down to the narrowest phones. */
+.ranking .tabs button { padding: 0 clamp(8px, 2.6vw, 26px); font-size: clamp(13px, 3.9vw, 17px); }
+/* The three names are too long for one line on phones, so each may take two. */
+@media (max-width: 480px) {
+  .ranking > .tabs:first-of-type { width: 100%; }
+  .ranking > .tabs:first-of-type button { flex: 1; padding: 0 6px; line-height: 1.2; white-space: normal; word-break: keep-all; }
+}
+.tables:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tabs { display: flex; padding: 4px; border-radius: 26px; background: rgb(255 255 255 / .55); }
 .tabs button { min-height: 44px; padding: 0 clamp(12px, 4vw, 26px); border-radius: 22px; background: none; font-size: 17px; font-weight: 600; white-space: nowrap; }
 .tabs [aria-pressed=true] { background: var(--berry); color: #fff; }
@@ -482,6 +490,77 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 }
 /* Sweets fade in as they fall, instead of being cut off at the canvas edge. */
 .pop .field canvas { mask-image: linear-gradient(transparent, #000 22px); -webkit-mask-image: linear-gradient(transparent, #000 22px); }
+
+/* Merging game */
+.chip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--chip);
+  height: var(--chip);
+  border-radius: 50%;
+  background: var(--disc);
+  box-shadow: inset 0 0 0 2px rgb(74 34 56 / .22);
+  color: #4a2238;
+}
+.chip img { position: absolute; top: 4%; width: 36%; }
+.chip b { margin-top: 28%; font-size: calc(var(--chip) * .42); line-height: 1; white-space: nowrap; }
+.evolution { --cell: 34px; display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.evolution li { --chip: calc(var(--cell) * (.62 + .38 * var(--size))); display: flex; align-items: center; }
+.evolution li + li::before { content: '›'; width: .5em; text-align: center; font-size: 14px; font-weight: 700; }
+/* The sweets are too small here for both a picture and a readable number. */
+.guide .chip img, .preview .chip img { display: none; }
+.guide .evolution .chip b, .preview .chip b { margin: 0; font-size: max(13px, calc(var(--chip) * .46)); }
+
+.suika-setup {
+  height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2.2vh, 20px);
+  padding: calc(64px + env(safe-area-inset-top)) 12px 16px;
+  text-align: center;
+  font-size: clamp(15px, 2.4vh, 20px);
+  font-weight: 600;
+}
+.suika-setup::before, .suika-setup::after { content: ''; margin: auto; }
+.suika-setup h1 { font-size: clamp(28px, min(6vh, 11vw), 54px); line-height: 1.1; }
+.suika-setup .evolution { --cell: clamp(30px, 8.4vw, 64px); padding: 10px 12px; border-radius: 40px; background: rgb(255 255 255 / .55); }
+.suika-setup .primary { flex: none; }
+.suika-setup .purse small { display: block; font-size: 15px; font-weight: 500; }
+
+.suika {
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 6px;
+  padding: calc(60px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+}
+.guide { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 28px); }
+/* Wraps into two rows on phones, beside the next sweet. */
+.guide .evolution { --cell: clamp(32px, min(6vw, 6vh), 52px); flex: 0 1 auto; min-width: 0; flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+.next { --chip: clamp(48px, 7vh, 72px); flex: none; display: grid; justify-items: center; padding: 3px 8px 6px; border-radius: 18px; background: var(--paper); color: #4a2238; }
+.next small { font-size: 13px; font-weight: 600; }
+.next .chip img { display: block; }
+.suika .field canvas { cursor: ew-resize; }
+.suika .coach { top: 45%; font-size: clamp(15px, min(2.6vh, 4.6vw), 24px); }
+.float.equation { padding: .1em .4em; border-radius: .5em; background: rgb(255 253 248 / .92); color: #4a2238; -webkit-text-stroke: 0; font-size: clamp(20px, min(5.6vw, 5vh), 36px); white-space: nowrap; }
+
+/* Five and four, rather than a single one left over. */
+@media (orientation: portrait) and (max-width: 480px) {
+  .guide .evolution { --cell: 36px; max-width: 200px; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .suika { grid-template: minmax(0, 1fr) / 170px minmax(0, 1fr); padding: 8px; column-gap: 12px; }
+  .suika .guide { flex-direction: column; justify-content: flex-end; }
+  .suika .evolution { --cell: 31px; flex: none; width: 100%; row-gap: 4px; }
+  .suika .field { margin-top: 40px; }
+  .suika-setup { padding-top: 10px; gap: 6px; }
+  .suika-setup .evolution { --cell: 38px; padding-block: 4px; }
+  .suika-setup .primary { min-height: 48px; font-size: 20px; }
+}
 
 /* Page for parents */
 .title-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -607,6 +686,10 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 }
 
 @media (orientation: portrait) and (max-height: 760px) {
+  .title { gap: 10px; }
+  .title .actions { gap: 12px 10px; }
+  .title .primary { min-height: 58px; font-size: 22px; }
+  .title .secondary { min-height: 50px; padding: 0 16px; font-size: 17px; }
   .result { gap: 8px; padding: 56px 12px 12px; }
   .showcase { --cell: min(14vw, 7vh); }
   .result .actions { gap: 12px 10px; }
