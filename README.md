@@ -12,6 +12,12 @@ npm test
 npm run build    # Static files in dist/
 ```
 
+Or serve the production build with Docker at http://localhost:8080:
+
+```sh
+docker compose up -d --build
+```
+
 Pick one of four cards by touch or mouse, or type the answer on a keyboard.
 
 ## Modes
@@ -28,12 +34,14 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
 Both modes have a ranking. The result screen shows the player's own top three; the ranking page on the title
 screen shows the top five, either the player's own or those of everyone who plays on this device.
 
-Up to six players can share a device. Each has a name, a sweet as an icon, and separate coins, pace, records
-and scores. Tap the player on the title screen to switch.
-
 The title screen also has a page for parents (long press `おうちの人へ`): recall speed over time from the
-20-question mode, slow facts, recent activity, a reset, and removal of the
-selected player.
+20-question mode, slow facts, recent activity, players, and a reset.
+
+## Players
+
+Siblings can share a device: each player has their own progress, rankings and coins. Add, rename
+and remove players on the page for parents. With two or more, the title screen shows who is playing at
+the top left; tap it to switch. Progress from before there were players belongs to the first one.
 
 ## Design rules
 
@@ -57,8 +65,8 @@ selected player.
 - `src/main.ts`: title and 20-question mode
 - `src/records.ts`, `src/records-page.ts`: play log and the page for parents
 - `src/ranking.ts`, `src/ranking-page.ts`: high scores
-- `src/players-page.ts`: choosing and editing players
+- `src/players-page.ts`: choosing who is playing
 - `src/ui.ts`: pieces shared by all screens
 - `src/jar.ts`: the physics of the jar
 - `src/fx.ts`, `src/audio.ts`, `src/sweets.ts`: particles, synthesized sound, SVG artwork
-- `src/storage.ts`: progress in `localStorage`, on this device only
+- `src/storage.ts`: players and their progress in `localStorage`, on this device only

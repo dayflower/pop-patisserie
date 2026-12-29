@@ -1,7 +1,8 @@
 import { activity, factSpeeds, speedChange, speedPoints, type Point, type Speed } from './records.ts';
 import { factKey } from './game.ts';
-import { emptyPlayer } from './storage.ts';
-import { $, app, data, persist, playerName, screen, selectPlayer, show, store } from './ui.ts';
+import { addPlayer, emptySave, NAME_LENGTH, removePlayer, saveRoster } from './storage.ts';
+import { SWEETS } from './sweets.ts';
+import { $, app, currentPlayer, data, escapeHtml, playerLabel, roster, save, screen, show, switchPlayer } from './ui.ts';
 
 const SHOWN_ROUNDS = 30;
 const SPEED_LABEL: Record<Speed, string> = { fast: 'はやい', usual: 'ふつう', slow: 'ゆっくり', unknown: '記録なし' };
@@ -77,17 +78,64 @@ function grid(speeds: Record<string, Speed>): string {
   </table>`;
 }
 
+/** Add, rename and remove players. `reload` redraws the page when the current player is gone. */
+function editPlayers(host: HTMLElement, reload: () => void): void {
+  const draw = () => {
+    host.innerHTML = `
+      <ul>${roster.players.map((p) => `<li>
+        <button class="icon" type="button" aria-label="${escapeHtml(p.name)}の絵をかえる"><img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""></button>
+        <input type="text" value="${escapeHtml(p.name)}" maxlength="${NAME_LENGTH}" aria-label="名前" autocomplete="off">
+        ${roster.players.length > 1 ? `<button class="remove" type="button" aria-label="${escapeHtml(p.name)}を消す">消す</button>` : ''}
+      </li>`).join('')}</ul>
+      <button class="add" type="button">遊ぶ人をふやす</button>`;
+    host.querySelectorAll('li').forEach((row, i) => {
+      const player = roster.players[i];
+      const input = row.querySelector('input')!;
+      input.onchange = () => {
+        player.name = input.value.trim() || player.name;
+        input.value = player.name;
+        saveRoster(roster);
+        app.querySelectorAll('.whose').forEach((el) => { el.innerHTML = playerLabel(currentPlayer()); });
+      };
+      row.querySelector<HTMLButtonElement>('.icon')!.onclick = () => {
+        player.icon = (player.icon + 1) % SWEETS.length;
+        row.querySelector('img')!.src = SWEETS[player.icon].src;
+        input.onchange!(new Event('change'));
+      };
+      const remove = row.querySelector<HTMLButtonElement>('.remove');
+      if (remove) remove.onclick = () => {
+        row.innerHTML = `<p><strong>${escapeHtml(player.name)}の記録とコインも消えます。元には戻せません。</strong></p>
+          <button class="do-erase" type="button">消す</button> <button class="keep" type="button">やめる</button>`;
+        row.querySelector<HTMLButtonElement>('.keep')!.onclick = draw;
+        row.querySelector<HTMLButtonElement>('.do-erase')!.onclick = () => {
+          const wasCurrent = player.id === roster.current;
+          removePlayer(roster, player.id);
+          if (wasCurrent) {
+            switchPlayer(roster.current);
+            reload();
+          } else draw();
+        };
+      };
+    });
+    host.querySelector<HTMLButtonElement>('.add')!.onclick = () => {
+      addPlayer(roster, SWEETS.length);
+      draw();
+      host.querySelector<HTMLInputElement>('li:last-child input')!.select();
+    };
+  };
+  draw();
+}
+
 export function showRecords(exit: () => void): void {
   const all = speedPoints(data.log);
   const points = all.slice(-SHOWN_ROUNDS);
   const speeds = factSpeeds(data.stats, data.popStats);
   const slow = Object.keys(speeds).filter((k) => speeds[k] === 'slow').map((k) => k.replace('x', '×'));
   const recent = activity(data.log);
-  const several = store.players.length > 1;
-  const who = several ? `${playerName(data)}さんの` : '';
   show(`
     <main class="records">
-      <header><button class="back" type="button">もどる</button><h1>おうちの人へ${data.name || several ? `（${playerName(data)}）` : ''}</h1></header>
+      <header><button class="back" type="button">もどる</button><h1>おうちの人へ</h1></header>
+      <p class="whose">${playerLabel(currentPlayer())}</p>
       <section>
         <h2>思い出す速さ</h2>
         ${headline(all)}
@@ -108,15 +156,15 @@ export function showRecords(exit: () => void): void {
         <dl><div><dt>遊んだ日</dt><dd>${recent.days}日</dd></div><div><dt>遊んだ回数</dt><dd>${recent.games}回</dd></div><div><dt>正解した数</dt><dd>${recent.answers.toLocaleString()}問</dd></div></dl>
       </section>
       <section>
-        <h2>記録を消す</h2>
-        <p>${who}速さの記録、ランキング、コインを全部消して、最初の状態（コイン3枚）に戻します。${several ? 'ほかの人の記録は残ります。' : ''}大人が試したあと、お子さんに渡す前に使ってください。</p>
-        <div class="erase"><button type="button">記録を消す</button></div>
+        <h2>遊ぶ人</h2>
+        <p>記録、ランキング、コインは一人ずつ別々です。2人以上になると、タイトル画面の左上で切り替えられます。このページに出るのは、いま選んでいる人の記録です。</p>
+        <div class="roster"></div>
       </section>
-      ${several ? `<section>
-        <h2>登録を消す</h2>
-        <p>${who}登録を、記録ごと消します。みんなのランキングからも消えます。</p>
-        <div class="remove"><button type="button">登録を消す</button></div>
-      </section>` : ''}
+      <section>
+        <h2>記録を消す</h2>
+        <p>いま選んでいる人の速さの記録、ランキング、コインを全部消して、最初の状態（コイン3枚）に戻します。大人が試したあと、お子さんに渡す前に使ってください。</p>
+        <div class="erase"><button class="ask-erase" type="button">記録を消す</button></div>
+      </section>
     </main>`);
   const chart = app.querySelector<HTMLElement>('.chart');
   const redraw = () => chart && drawChart(chart, points);
@@ -124,26 +172,19 @@ export function showRecords(exit: () => void): void {
   addEventListener('resize', redraw);
   screen.leave = () => removeEventListener('resize', redraw);
   $('.back').onclick = exit;
-  /** Swap a button for a question before doing something that cannot be undone. */
-  const confirmed = (host: string, label: string, action: () => void) => {
-    const button = $(`${host} button`);
-    button.onclick = () => {
-      $(host).innerHTML = `<p><strong>本当に消しますか？ 元には戻せません。</strong></p>
-        <button class="do-erase" type="button">${label}</button> <button class="keep" type="button">やめる</button>`;
-      $(`${host} .do-erase`).onclick = action;
-      $(`${host} .keep`).onclick = () => $(host).replaceChildren(button);
+  editPlayers($('.roster'), () => showRecords(exit));
+  const askErase = () => {
+    $('.erase').innerHTML = `<p><strong>本当に消しますか？ 元には戻せません。</strong></p>
+      <button class="do-erase" type="button">全部消す</button> <button class="keep" type="button">やめる</button>`;
+    $('.erase .do-erase').onclick = () => {
+      Object.assign(data, emptySave(), { muted: data.muted });
+      save();
+      showRecords(exit);
+    };
+    $('.erase .keep').onclick = () => {
+      $('.erase').innerHTML = '<button class="ask-erase" type="button">記録を消す</button>';
+      $('.ask-erase').onclick = askErase;
     };
   };
-  confirmed('.erase', '全部消す', () => {
-    Object.assign(data, emptyPlayer(data.name, data.icon));
-    persist();
-    showRecords(exit);
-  });
-  if (several) {
-    confirmed('.remove', '登録を消す', () => {
-      store.players.splice(store.current, 1);
-      selectPlayer(0);
-      exit();
-    });
-  }
+  $('.ask-erase').onclick = askErase;
 }

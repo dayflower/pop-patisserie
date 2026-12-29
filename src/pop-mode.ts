@@ -5,7 +5,7 @@ import { blastPoints, Board, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, 
 import { rankResult } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { STAR, SWEETS } from './sweets.ts';
-import { $, app, coins, countUp, data, floatText, front, PARTY, persist, praise, screen, show, sound } from './ui.ts';
+import { $, app, coins, countUp, data, floatText, front, PARTY, praise, save, screen, show, sound } from './ui.ts';
 
 /** Colour groups, each with its own sweet so that colour is never the only cue. */
 const LOOKS = [
@@ -194,7 +194,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     if (combo === FEVER_COMBO) sound.fever();
     shake(Math.min(20, 2 + count * 2));
     navigator.vibrate?.(Math.min(80, 10 + count * 8));
-    persist();
+    save();
     renderOrder(index);
     renderStatus();
     $('.moves').animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
@@ -229,7 +229,7 @@ export function playPop(exit: () => void, earn: () => void): void {
   /** Everything left goes off as a closing bonus. */
   const finish = () => {
     data.log = logGame(data.log, 'pop', correctCount, missCount);
-    persist();
+    save();
     sound.stopMusic();
     const rest = [...board.bodies].sort((x, y) => y.y - x.y);
     praise('ラストボーナス！', true);

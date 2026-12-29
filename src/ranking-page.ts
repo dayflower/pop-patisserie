@@ -1,6 +1,7 @@
 import { addRank, everyone, PODIUM, RANKS, type Rank } from './ranking.ts';
 import type { Mode } from './records.ts';
-import { $, app, data, persist, playerLabel, show, store } from './ui.ts';
+import { load } from './storage.ts';
+import { $, app, currentPlayer, data, playerLabel, roster, save, show } from './ui.ts';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -15,7 +16,7 @@ export function rankResult(mode: Mode, score: number): { record: boolean; ranked
   const before = data.tops[mode];
   const { list, place } = addRank(before, score);
   data.tops[mode] = list;
-  persist();
+  save();
   const record = place === 0 && before.length > 0;
   const ranked = place >= 0 && place < PODIUM;
   // Never tell the player that a score missed the list, only how close the next place is.
@@ -37,6 +38,8 @@ export function rankResult(mode: Mode, score: number): { record: boolean; ranked
 }
 
 export function showRanking(exit: () => void): void {
+  const me = { ...currentPlayer(), tops: data.tops };
+  const players = roster.players.map((p) => (p.id === me.id ? me : { ...p, tops: load(p.id).tops }));
   let mode: Mode = 'pop';
   let all = false;
   const tab = (key: string, label: string) => `<button data-tab="${key}" type="button">${label}</button>`;
@@ -45,14 +48,14 @@ export function showRanking(exit: () => void): void {
       <button class="quit" type="button">もどる</button>
       <h1>ランキング</h1>
       <div class="tabs">${tab('pop', 'はじけるパティスリー')}${tab('quiz', '20問アタック')}</div>
-      ${store.players.length > 1 ? `<div class="tabs">${tab('mine', 'じぶん')}${tab('all', 'みんな')}</div>` : ''}
+      ${players.length > 1 ? `<div class="tabs">${tab('mine', 'じぶん')}${tab('all', 'みんな')}</div>` : ''}
       <ol class="ranks"></ol>
     </main>`);
   const render = () => {
-    const rows = all ? everyone(store.players, mode) : data.tops[mode].map((r) => ({ ...r, player: data }));
+    const rows = all ? everyone(players, mode) : me.tops[mode].map((r) => ({ ...r, player: me }));
     $('.ranks').innerHTML = Array.from({ length: RANKS }, (_, i) => {
       const row = rows[i];
-      return `<li${all && row?.player === data ? ' class="mine"' : ''}>
+      return `<li${all && row?.player === me ? ' class="mine"' : ''}>
         <span class="place">${MEDALS[i] ?? i + 1}</span>
         ${all ? `<span class="who">${row ? playerLabel(row.player) : ''}</span>` : ''}
         <b>${row ? row.score.toLocaleString() : '—'}</b>

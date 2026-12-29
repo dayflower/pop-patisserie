@@ -1,7 +1,7 @@
 // Pieces shared by every screen.
 import { Sound } from './audio.ts';
 import { Fx } from './fx.ts';
-import { load, save, type Player } from './storage.ts';
+import { load, loadRoster, save as store, saveRoster, type Player } from './storage.ts';
 import { SWEETS } from './sweets.ts';
 
 /** Ignore taps this soon after a question appears: they are double taps, not answers. */
@@ -13,17 +13,12 @@ export const PARTY = ['#ffcc4d', '#ff7fa6', '#9ccc72', '#a57be0', '#ffffff'];
 export const app = document.querySelector<HTMLDivElement>('#app')!;
 export const back = new Fx(document.querySelector<HTMLCanvasElement>('#fx-back')!);
 export const front = new Fx(document.querySelector<HTMLCanvasElement>('#fx-front')!);
-export const store = load();
-/** The selected player. */
-export let data: Player = store.players[store.current];
-export const persist = (): void => save(store);
-export function selectPlayer(index: number): void {
-  store.current = index;
-  data = store.players[index];
-  persist();
-}
+export const roster = loadRoster();
+/** Progress of the current player. Always this same object, refilled when the player changes. */
+export const data = load(roster.current);
+export const save = (): void => store(roster.current, data);
 export const sound = new Sound();
-sound.muted = store.muted;
+sound.muted = data.muted;
 
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string) => app.querySelector<T>(sel)!;
 
@@ -59,18 +54,30 @@ export function show(html: string): void {
   };
   label();
   mute.onclick = () => {
-    store.muted = sound.muted = !sound.muted;
-    persist();
+    data.muted = sound.muted = !sound.muted;
+    save();
     label();
     mute.blur();
   };
 }
 
-export const coins = (n: number): string => `<i class="coin" aria-hidden="true"></i>コイン ${n}枚`;
+export const currentPlayer = (): Player => roster.players.find((p) => p.id === roster.current)!;
 
-const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export const playerName = (p: Player): string => escapeHtml(p.name || 'なまえなし');
-export const playerLabel = (p: Player): string => `<img src="${SWEETS[p.icon].src}" alt=""><span>${playerName(p)}</span>`;
+/** Call only from screens outside a game. Sound belongs to the device, so it carries over. */
+export function switchPlayer(id: number): void {
+  roster.current = id;
+  saveRoster(roster);
+  Object.assign(data, load(id), { muted: sound.muted });
+  save();
+}
+
+export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Portrait and name. */
+export const playerLabel = (p: Player): string =>
+  `<img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""><span>${escapeHtml(p.name)}</span>`;
+
+export const coins = (n: number): string => `<i class="coin" aria-hidden="true"></i>コイン ${n}枚`;
 
 /** Roll a number up to its new value. Returns a function that stops the animation. */
 export function countUp(el: HTMLElement, from: number, to: number, ms: number): () => void {
