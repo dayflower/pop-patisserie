@@ -99,13 +99,6 @@ export const SWEETS: Sweet[] = [
   make('special', 'リベンジパフェ', ['#ffcc4d', '#ff7fa6', '#8f5bd6', '#ffffff'], parfait),
 ];
 
-export function pickSweet(tier: Tier, previous?: Sweet): Sweet {
-  const all = SWEETS.filter((s) => s.tier === tier);
-  const fresh = all.filter((s) => s !== previous);
-  const from = fresh.length ? fresh : all;
-  return from[Math.floor(Math.random() * from.length)];
-}
-
 const star = `
   <path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z" fill="#ffcc4d" stroke="#fff" stroke-width="5"/>
   <path d="M38 48v6M62 48v6M42 63c5 5 11 5 16 0" stroke="${INK}" stroke-width="5" fill="none"/>`;

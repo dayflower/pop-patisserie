@@ -2,16 +2,16 @@ import '@fontsource-variable/fredoka';
 import './style.css';
 import { calmMotion } from './fx.ts';
 import {
-  answerOf, boomPoints, choicesFor, createRound, factKey, FEVER_COMBO, holeChoicesFor, JAR_CAPACITY, multiplier, nextCombo, personalPace,
-  pointsFor, reactionTime, recordAnswer, scheduleRetry, sweetsFor, tierFor, type Question,
+  answerOf, boomPoints, choicesFor, createRound, factKey, FEVER_COMBO, GARLAND_LENGTH, holeChoicesFor, lightsFor, multiplier, nextCombo, personalPace,
+  pointsFor, reactionTime, recordAnswer, scheduleRetry, skyAfter, tierFor, type Question, type Tier,
 } from './game.ts';
-import { Jar } from './jar.ts';
 import { playPop } from './pop-mode.ts';
 import { rankResult, showRanking } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { showPlayers } from './players-page.ts';
 import { showRecords } from './records-page.ts';
-import { pickSweet, SWEETS, type Sweet } from './sweets.ts';
+import { SWEETS } from './sweets.ts';
+import { Town } from './town.ts';
 import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, PARTY, playerLabel, roster, save, screen, show, sound, TAP_GUARD } from './ui.ts';
 
 /** Coins for finishing a round, however many answers were wrong. */
@@ -22,6 +22,8 @@ const MISS_DELAY = 1700;
 const FUSE = 380;
 const BOOM_DELAY = 1250;
 const PRAISE = { cookie: 'NICE!', macaron: 'GREAT!', cake: 'EXCELLENT!', special: 'REVENGE!!' };
+/** Colours of the shells in one volley, outermost ring first. */
+const SHELLS = [['#ffcc4d', '#ffffff', '#ff7fa6'], ['#ff7fa6', '#fff3b0', '#ffffff'], ['#a57be0', '#ffffff', '#ffcc4d'], ['#6cd0c4', '#ffffff', '#ff7fa6'], ['#ff9d2e', '#fff3b0', '#e2264d']];
 
 /** Opens the 20 questions instead when there is no coin left. */
 const startPop = () => playPop(showTitle, play);
@@ -76,7 +78,6 @@ function play(): void {
   data.lastRound = round.map((q) => factKey(q.a, q.b));
   save();
   const pace = personalPace(data.stats);
-  const made: Sweet[] = [];
   let index = 0;
   let combo = 0;
   let bestCombo = 0;
@@ -86,7 +87,7 @@ function play(): void {
   let firstKeyAt = 0;
   let interrupted = false;
   let timer = 0;
-  let fuse = 0;
+  let blasts: number[] = [];
   let score = 0;
   let filled = 0;
   let booms = 0;
@@ -97,7 +98,8 @@ function play(): void {
     <main class="play">
       <section class="stage">
         <div class="progress" aria-hidden="true">${round.map(() => '<i></i>').join('')}</div>
-        <div class="jar"><canvas></canvas><p class="praise" aria-hidden="true"></p></div>
+        <div class="garland" aria-hidden="true">${'<i></i>'.repeat(GARLAND_LENGTH)}</div>
+        <div class="scene" aria-hidden="true"><p class="praise"></p></div>
         <p class="combo" aria-live="polite"></p>
         <p class="formula"><span class="expr"></span><span class="answer"></span><span class="tail"></span></p>
         <p class="note" aria-live="polite"></p>
@@ -108,8 +110,10 @@ function play(): void {
     </main>`);
 
   const stage = $('.stage');
-  const jarBox = $('.jar');
-  const jar = new Jar($<HTMLCanvasElement>('.jar canvas'));
+  const scene = $('.scene');
+  const town = new Town(scene);
+  const garland = $('.garland');
+  const bulbs = garland.querySelectorAll('i');
   const scoreLabel = $('.score');
   const answer = $('.answer');
   const note = $('.note');
@@ -123,6 +127,12 @@ function play(): void {
     answer.innerHTML = `<b>${typed || '?'}</b>`;
   };
 
+  const renderGarland = () => {
+    bulbs.forEach((bulb, i) => bulb.classList.toggle('on', i < filled));
+    garland.classList.toggle('nearly', filled >= GARLAND_LENGTH - 4 && filled < GARLAND_LENGTH);
+  };
+
+  let lively = false;
   const renderCombo = () => {
     comboLabel.textContent = combo >= 2 ? `${combo} COMBO  ×${multiplier(combo)}` : '';
     sound.intensity = combo;
@@ -130,9 +140,9 @@ function play(): void {
       comboLabel.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
     }
     const fever = combo >= FEVER_COMBO;
-    if (fever !== document.body.classList.contains('fever')) {
-      document.body.classList.toggle('fever', fever);
-      back.rain(fever ? SWEETS : null);
+    if (fever !== lively) {
+      lively = fever;
+      town.setFever(fever);
       if (fever) sound.fever();
     }
   };
@@ -166,8 +176,8 @@ function play(): void {
       index++;
       if (index < round.length) ask();
       else {
-        data.log = logGame(data.log, 'quiz', made.length, round.length - made.length, times);
-        showResult(made, bestCombo, score);
+        data.log = logGame(data.log, 'quiz', town.size, round.length - town.size, times);
+        showResult(town, bestCombo, score);
       }
     }, delay);
   };
@@ -219,33 +229,48 @@ function play(): void {
     );
   };
 
-  const celebrate = (sweet: Sweet, q: Question, source: HTMLElement) => {
-    const level = { cookie: 0, macaron: 1, cake: 2, special: 3 }[sweet.tier] + (q.gold ? 1 : 0);
+  const celebrate = (tier: Tier, q: Question, source: HTMLElement) => {
+    const level = { cookie: 0, macaron: 1, cake: 2, special: 3 }[tier] + (q.gold ? 1 : 0);
     const box = source.getBoundingClientRect();
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
-    front.burst(x, y, q.gold ? ['#ffcc4d', '#fff3b0', '#ffb81f'] : sweet.colors, 26 + level * 26 + Math.min(combo, 15) * 4, 560 + level * 190);
-    gain(pointsFor(sweet.tier, combo, q.gold), x, box.y, q.gold);
-    praise(q.gold ? 'GOLDEN!!' : PRAISE[sweet.tier]);
-    jar.add(sweet, sweetsFor(sweet.tier, q.gold));
+    const built = town.build(factKey(q.a, q.b), tier, q.gold);
+    front.burst(built.x, built.y, built.colors, 14 + level * 6, 300 + level * 60);
+    front.burst(x, y, q.gold ? ['#ffcc4d', '#fff3b0', '#ffb81f'] : built.colors, 26 + level * 26 + Math.min(combo, 15) * 4, 560 + level * 190);
+    // Over the new building rather than the card, where it would cover the next formula.
+    const margin = q.gold ? 130 : 80;
+    gain(pointsFor(tier, combo, q.gold), Math.min(innerWidth - margin, Math.max(margin, built.x)), built.y, q.gold);
+    praise(q.gold ? 'GOLDEN!!' : PRAISE[tier]);
     shake(stage, 4 + level * 3, 220);
     navigator.vibrate?.(12 + level * 10);
   };
 
-  /** Hold for a moment, then blow every collected sweet across the screen. */
+  /** Hold for a moment while rockets climb, then light up the sky and move the day on. */
   const boom = () => {
     filled = 0;
     booms++;
     sound.boom(FUSE / 1000, booms);
-    jarBox.classList.remove('nearly');
-    jarBox.classList.add('fuse');
-    fuse = window.setTimeout(() => {
-      jarBox.classList.remove('fuse');
-      const box = jarBox.getBoundingClientRect();
+    garland.classList.remove('nearly');
+    garland.classList.add('fuse');
+    const box = scene.getBoundingClientRect();
+    const radius = Math.min(innerWidth, innerHeight) * (0.3 + Math.min(booms, 5) * 0.025);
+    // The first shell opens over the town with the bang; the others follow around it.
+    const shells = [[0.5, 0.35, 1.15], [0.12, 0.1, 0.8], [0.88, 0.05, 0.8], [0.3, -0.1, 0.7], [0.72, 0.5, 0.7]]
+      .slice(0, 2 + booms)
+      .map(([x, y, size], i) => ({
+        x: box.x + box.width * x, y: Math.max(40, box.y + box.height * y),
+        radius: radius * size, delay: FUSE + i * 130, colors: SHELLS[(i + booms) % SHELLS.length],
+      }));
+    for (const s of shells) front.rocket(box.x + box.width / 2, box.bottom, s.x, s.y, s.delay / 1000);
+    blasts = shells.map((s) => window.setTimeout(() => front.firework(s.x, s.y, s.colors, s.radius), s.delay));
+    blasts.push(window.setTimeout(() => {
+      garland.classList.remove('fuse');
+      renderGarland();
       const x = box.x + box.width / 2;
       const y = box.y + box.height / 2;
-      front.explode(jar.release());
-      front.burst(x, y, PARTY, 170 + booms * 30, Math.max(innerWidth, innerHeight) * 1.3);
+      front.burst(x, y, PARTY, 90 + booms * 20, Math.max(innerWidth, innerHeight) * 1.3);
+      town.setSky(skyAfter(booms));
+      town.hop();
       praise('SWEETS BOOM!!', true);
       gain(boomPoints(booms), x, box.y + box.height * 0.85, true);
       shake($('.play'), 20, 480);
@@ -257,7 +282,7 @@ function play(): void {
         flash.animate([{ opacity: 0.6 }, { opacity: 0 }], { duration: 380 }).onfinish = () => flash.remove();
       }
       navigator.vibrate?.([40, 30, 90]);
-    }, FUSE);
+    }, FUSE));
   };
 
   const judge = (value: number, source: HTMLElement) => {
@@ -279,26 +304,26 @@ function play(): void {
     dots[index].classList.remove('now');
 
     if (correct) {
-      const sweet = pickSweet(tierFor(ms ?? pace, q.hole ? pace * HOLE_ALLOWANCE : pace, q.retry), made.at(-1));
-      made.push(sweet);
-      dots[index].className = sweet.tier;
+      const tier = tierFor(ms ?? pace, q.hole ? pace * HOLE_ALLOWANCE : pace, q.retry);
+      dots[index].className = tier;
       answer.classList.add('ok');
-      if (q.retry) note.textContent = 'リベンジ成功！ 限定スイーツ！';
-      sound.correct(sweet.tier, combo);
-      celebrate(sweet, q, source);
+      if (q.retry) note.textContent = 'リベンジ成功！ とくべつな家！';
+      sound.correct(tier, combo);
+      celebrate(tier, q, source);
       renderCombo();
-      filled += sweetsFor(sweet.tier, q.gold);
-      // The round always ends with a blast, even if the jar is not full.
-      if (filled >= JAR_CAPACITY || index === round.length - 1) {
+      filled += lightsFor(tier, q.gold);
+      renderGarland();
+      // The round always ends with a blast, even if some lights are still off.
+      if (filled >= GARLAND_LENGTH || index === round.length - 1) {
         boom();
         advance(BOOM_DELAY);
       } else {
-        jarBox.classList.toggle('nearly', filled >= JAR_CAPACITY - 4);
         advance(q.retry ? 800 : NEXT_DELAY);
       }
     } else {
       dots[index].className = 'done';
       const again = scheduleRetry(round, index);
+      town.sprout(factKey(q.a, q.b));
       typed = String(answerOf(q));
       renderAnswer();
       answer.classList.add('reveal');
@@ -356,9 +381,9 @@ function play(): void {
   document.addEventListener('visibilitychange', onHide);
   screen.leave = () => {
     clearTimeout(timer);
-    clearTimeout(fuse);
+    blasts.forEach(clearTimeout);
     stopScore();
-    jar.stop();
+    town.leave();
     sound.stopMusic();
     document.removeEventListener('visibilitychange', onHide);
   };
@@ -366,20 +391,16 @@ function play(): void {
   ask();
 }
 
-function showResult(made: Sweet[], bestCombo: number, score: number): void {
+function showResult(town: Town, bestCombo: number, score: number): void {
   const { record, ranked, heading, goal, podium } = rankResult('quiz', score);
   const earned = QUIZ_COINS + (record ? RECORD_COINS : 0);
   data.coins += earned;
   save();
-  const order = { special: 0, cake: 1, macaron: 2, cookie: 3 };
-  const shelf = [...made].sort((a, b) => order[a.tier] - order[b.tier]);
   show(`
     <main class="result">
       <h2>${heading}</h2>
       <p class="total">0</p>
-      <ul class="showcase">
-        ${shelf.map((s, i) => `<li style="--i:${i}"><img src="${s.src}" alt="${s.name}"></li>`).join('')}
-      </ul>
+      <div class="showcase" aria-hidden="true"></div>
       <p class="best">最高 ${bestCombo} COMBO${goal ? ` ・ ${goal}` : ''}</p>
       ${podium}
       <p class="purse earned"><i class="coin" aria-hidden="true"></i>+${earned}枚 ゲット！${record ? '（ベスト +1）' : ''} いま ${data.coins}枚</p>
@@ -389,14 +410,15 @@ function showResult(made: Sweet[], bestCombo: number, score: number): void {
         <button class="secondary exit" type="button">おわる</button>
       </div>
     </main>`);
+  $('.showcase').append(town.el);
   sound.finish();
-  const stopCount = countUp($('.total'), 0, score, 450 + shelf.length * 55);
-  const timers = shelf.map((_, i) => window.setTimeout(() => sound.place(i), 450 + i * 55));
+  const stopCount = countUp($('.total'), 0, score, 450 + town.size * 55);
+  const timers = Array.from({ length: town.size }, (_, i) => window.setTimeout(() => sound.place(i), 450 + i * 55));
   timers.push(
     window.setTimeout(() => {
       front.burst(innerWidth / 2, innerHeight * 0.4, PARTY, record ? 260 : ranked ? 200 : 140, record ? 1700 : ranked ? 1450 : 1200);
       if (record) sound.fever();
-    }, 450 + shelf.length * 55),
+    }, 450 + town.size * 55),
   );
   screen.leave = () => {
     timers.forEach(clearTimeout);

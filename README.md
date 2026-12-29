@@ -1,7 +1,7 @@
 # Pop Pâtisserie
 
 A browser game for building multiplication-table fluency. Answer 20 questions and
-each correct answer pops out a sweet. Prototype.
+each correct answer adds a building to a town of sweets. Prototype.
 
 ## Run
 
@@ -28,7 +28,9 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
   tempting ones. The game lasts a number of moves, never a time.
   A miss only lowers the combo. After two misses and a pause the answers light up, for half the points.
   Each game costs one coin.
-- **20 questions** (`20問アタック`): a fixed-length round. Finishing it always earns three coins, whatever the
+- **20 questions** (`20問アタック`): a fixed-length round played in front of a growing town. Each correct answer
+  adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves
+  on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
 Both modes have a ranking. The result screen shows the player's own top three; the ranking page on the title
@@ -50,8 +52,10 @@ the top left; tap it to switch. Progress from before there were players belongs 
 - One tap per answer. Wrong choices are believable mistakes, so guessing is a poor strategy.
 - Facts that have become fast are sometimes asked as a missing factor (`7 × ? = 56`), at most five per round.
 - A miss costs nothing permanent: show the answer, bring the question back later, and reward the comeback.
-- Faster answers earn fancier sweets, relative to the player's own usual pace.
-- Build tension, then release it: sweets pile up in a jar that bursts, and every round ends with a burst.
+- Faster answers earn fancier sweets or buildings, relative to the player's own usual pace.
+- Build tension, then release it, several times a round: a garland lights up until the fireworks go off, and
+  every 20-question round ends with them.
+- Scenery reacts to answers and stays calm behind the question and the choices.
 - Scores only go up. The result screen compares them only with the player's own; other players' scores appear
   only when the player opens the ranking page and asks for everyone's.
 - Surprises (golden questions) stay inside a round. No daily streaks, no loss for stopping.
@@ -67,6 +71,6 @@ the top left; tap it to switch. Progress from before there were players belongs 
 - `src/ranking.ts`, `src/ranking-page.ts`: high scores
 - `src/players-page.ts`: choosing who is playing
 - `src/ui.ts`: pieces shared by all screens
-- `src/jar.ts`: the physics of the jar
+- `src/town.ts`: scenery of the 20-question mode, with its SVG buildings
 - `src/fx.ts`, `src/audio.ts`, `src/sweets.ts`: particles, synthesized sound, SVG artwork
 - `src/storage.ts`: players and their progress in `localStorage`, on this device only

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   answerOf, boomPoints, choicesFor, createRound, factKey, holeChoicesFor, nextCombo, personalPace, pointsFor, reactionTime,
-  recordAnswer, ROUND_LENGTH, scheduleRetry, sweetsFor, tierFor, type Stats,
+  recordAnswer, ROUND_LENGTH, scheduleRetry, lightsFor, skyAfter, tierFor, type Stats,
 } from '../src/game.ts';
 
 test('a round has 20 distinct facts and never uses the 1s table', () => {
@@ -90,7 +90,7 @@ test('speed, combo, gold and repeated bursts all pay more', () => {
   assert.ok(pointsFor('cake', 1, false) > pointsFor('cookie', 1, false));
   assert.ok(pointsFor('cookie', 8, false) > pointsFor('cookie', 1, false));
   assert.equal(pointsFor('cookie', 1, true), 500);
-  assert.ok(sweetsFor('cake', false) > sweetsFor('cookie', false));
+  assert.ok(lightsFor('cake', false) > lightsFor('cookie', false));
   assert.ok(boomPoints(3) > boomPoints(2));
 });
 
@@ -154,4 +154,8 @@ test('missing-factor choices are four distinct one-digit numbers', () => {
     assert.equal(new Set(choices).size, 4);
     assert.ok(choices.includes(b) && choices.every((c) => c >= 2 && c <= 9));
   }
+});
+
+test('each blast moves the sky on, and it stays at the last one', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map(skyAfter), [0, 1, 2, 3, 4, 4, 4]);
 });

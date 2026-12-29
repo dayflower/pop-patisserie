@@ -1,10 +1,14 @@
-import type { Released } from './jar.ts';
 import type { Sweet } from './sweets.ts';
+
+/** A sweet to throw, at its on-screen position. */
+interface Released { x: number; y: number; size: number; sweet: Sweet }
 
 interface Particle {
   x: number; y: number; vx: number; vy: number;
   rot: number; spin: number; size: number;
   life: number; max: number; gravity: number;
+  /** Share of the speed lost per second. */
+  drag?: number;
   color?: string; image?: HTMLImageElement; round: boolean; alpha: number;
 }
 interface Ring { x: number; y: number; life: number; max: number; radius: number; color: string }
@@ -16,8 +20,6 @@ export class Fx {
   private ctx: CanvasRenderingContext2D;
   private particles: Particle[] = [];
   private rings: Ring[] = [];
-  private raining: Sweet[] | null = null;
-  private rainDebt = 0;
   private last = 0;
   private running = false;
   private canvas: HTMLCanvasElement;
@@ -74,9 +76,35 @@ export class Fx {
     this.start();
   }
 
-  rain(sweets: Sweet[] | null): void {
-    this.raining = calmMotion.matches ? null : sweets;
-    if (sweets) this.start();
+  /** A spark that climbs to a point and arrives after `seconds`. */
+  rocket(fromX: number, fromY: number, x: number, y: number, seconds: number): void {
+    if (calmMotion.matches) return;
+    this.particles.push({
+      x: fromX, y: fromY, vx: (x - fromX) / seconds, vy: (y - fromY) / seconds,
+      rot: 0, spin: 0, size: 12, life: seconds, max: seconds, gravity: 0,
+      color: '#ffcc4d', round: true, alpha: 1,
+    });
+    this.start();
+  }
+
+  /** A round shell: it opens at once, then hangs in the air and sinks. */
+  firework(x: number, y: number, colors: string[], radius: number): void {
+    const drag = 3.2;
+    const spokes = calmMotion.matches ? 8 : 26;
+    for (const [shell, reach] of [1, 0.66, 0.33].entries()) {
+      for (let i = 0; i < spokes; i++) {
+        const angle = ((i + shell / 2) / spokes) * Math.PI * 2;
+        const speed = radius * reach * drag * (0.94 + Math.random() * 0.12);
+        const max = 1.1 + Math.random() * 0.4;
+        this.particles.push({
+          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          rot: 0, spin: 0, size: Math.max(5, radius * 0.06) * (1 - shell * 0.15), life: max, max, gravity: 170, drag,
+          color: colors[shell % colors.length], round: true, alpha: 1,
+        });
+      }
+    }
+    this.rings.push({ x, y, life: 0.35, max: 0.35, radius: radius * 0.8, color: colors[0] });
+    this.start();
   }
 
   /** Move everything still flying to another layer, e.g. behind the cards. */
@@ -89,7 +117,6 @@ export class Fx {
   }
 
   clear(): void {
-    this.raining = null;
     this.particles = [];
     this.rings = [];
   }
@@ -107,22 +134,6 @@ export class Fx {
     const { ctx } = this;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
 
-    if (this.raining) {
-      this.rainDebt += dt * 14;
-      while (this.rainDebt > 1) {
-        this.rainDebt--;
-        const sweet = this.raining[Math.floor(Math.random() * this.raining.length)];
-        this.particles.push({
-          x: Math.random() * innerWidth, y: -60,
-          vx: (Math.random() - 0.5) * 40, vy: 160 + Math.random() * 220,
-          rot: Math.random() * 6, spin: (Math.random() - 0.5) * 4,
-          size: 34 + Math.random() * 40, life: 9, max: 9, gravity: 60,
-          // Faint, so the question on top remains readable.
-          image: sweet.image, round: false, alpha: 0.4,
-        });
-      }
-    }
-
     this.rings = this.rings.filter((r) => (r.life -= dt) > 0);
     for (const r of this.rings) {
       const t = 1 - r.life / r.max;
@@ -137,6 +148,11 @@ export class Fx {
     this.particles = this.particles.filter((p) => (p.life -= dt) > 0 && p.y < innerHeight + 80);
     for (const p of this.particles) {
       p.vy += p.gravity * dt;
+      if (p.drag) {
+        const keep = Math.exp(-p.drag * dt);
+        p.vx *= keep;
+        p.vy *= keep;
+      }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.rot += p.spin * dt;
@@ -157,7 +173,7 @@ export class Fx {
     }
     ctx.globalAlpha = 1;
 
-    if (this.particles.length || this.rings.length || this.raining) {
+    if (this.particles.length || this.rings.length) {
       requestAnimationFrame(this.frame);
     } else {
       this.running = false;

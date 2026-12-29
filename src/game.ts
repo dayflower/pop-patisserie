@@ -155,11 +155,11 @@ export function tierFor(ms: number, pace: number, retry: boolean): Tier {
   return 'cookie';
 }
 
-/** Sweets needed to burst the jar. */
-export const JAR_CAPACITY = 12;
+/** Lights on the garland. Once all are lit, the fireworks go off. */
+export const GARLAND_LENGTH = 12;
 
-/** Sweets dropped into the jar: faster answers fill it sooner. */
-export const sweetsFor = (tier: Tier, gold: boolean): number =>
+/** Lights lit by an answer: faster answers bring the fireworks sooner. */
+export const lightsFor = (tier: Tier, gold: boolean): number =>
   ({ cookie: 2, macaron: 3, cake: 4, special: 6 })[tier] * (gold ? 2 : 1);
 
 export const multiplier = (combo: number): number => Math.min(10, 1 + Math.floor(combo / 2));
@@ -167,8 +167,13 @@ export const multiplier = (combo: number): number => Math.min(10, 1 + Math.floor
 export const pointsFor = (tier: Tier, combo: number, gold: boolean): number =>
   ({ cookie: 100, macaron: 150, cake: 200, special: 300 })[tier] * multiplier(combo) * (gold ? 5 : 1);
 
-/** Each burst in a round is worth more than the previous one. */
+/** Each blast in a round is worth more than the previous one. */
 export const boomPoints = (nth: number): number => nth * 1000;
+
+const SKIES = 5;
+
+/** The time of day in the scenery, from morning to a festival night. Each blast moves it on. */
+export const skyAfter = (booms: number): number => Math.min(booms, SKIES - 1);
 
 /** `ms` is null when the time could not be measured reliably. */
 export function recordAnswer(stats: Stats, q: Question, correct: boolean, ms: number | null): void {
