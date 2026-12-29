@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { addPlayer, emptySave, load, loadRoster, removePlayer, save } from '../src/storage.ts';
+import { addPlayer, emptySave, load, loadLang, loadRoster, removePlayer, save, saveLang } from '../src/storage.ts';
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', {
@@ -55,4 +55,12 @@ test('best scores saved before there were rankings become first places', () => {
   data.tops.quiz.unshift({ score: 900, t: 5 });
   save(1, data);
   assert.deepEqual(load(1), data);
+});
+
+test('the language is remembered, and an unknown one is ignored', () => {
+  assert.equal(loadLang(), null);
+  saveLang('en');
+  assert.equal(loadLang(), 'en');
+  store.set('pop-patisserie:lang', 'xx');
+  assert.equal(loadLang(), null);
 });

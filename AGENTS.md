@@ -43,6 +43,7 @@ both portrait and landscape.
 
 - Progress lives in `localStorage` under one key per player, and the list of players under another. Player 1
   keeps the original key. Mutate the shared `data` from `ui.ts`, then call `save()` from `ui.ts`.
+- The language has its own key, shared by all players. Player names left at their default follow it (`playerName()`).
 - `data` is refilled in place by `switchPlayer()`. Call that only outside a game.
 - Existing saves must keep loading. Give each new `Save` field a default in `emptySave()`; the merge in
   `load()` is shallow, so fields added inside nested objects need their own fallback.
@@ -51,7 +52,11 @@ both portrait and landscape.
 
 ## Language
 
-- Text shown in the game is Japanese, in short words a child can read. Short English cheers (`GREAT!`) are fine.
+- Text shown in the game is in Japanese and English, in short words a child can read. Short English cheers
+  (`GREAT!`) may be the same in both.
+- Put every text in `i18n.ts`, in both languages, and read it as `t.key` while rendering. Do not copy `t` into
+  module-level constants: they would miss a language switch.
+- Check that both languages fit on a narrow phone, since their lengths differ.
 - Code comments and documentation are in English. Comments explain why, not what.
 
 ## Commits

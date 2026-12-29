@@ -22,13 +22,13 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
 
 ## Modes
 
-- **Pop puzzle** (`はじけるパティスリー`): sweets in the jar carry numbers. Tap the answer to either
+- **Pop puzzle** (`はじけるパティスリー` / `Pop Puzzle`): sweets in the jar carry numbers. Tap the answer to either
   formula to blow it up with every touching sweet of the same colour. Fast answers widen the blast,
   and big blasts add star bombs. A formula gains value while it is avoided, so hard facts become the
   tempting ones. The game lasts a number of moves, never a time.
   A miss only lowers the combo. After two misses and a pause the answers light up, for half the points.
   Each game costs one coin.
-- **20 questions** (`20問アタック`): a fixed-length round played in front of a growing town. Each correct answer
+- **20 questions** (`20問アタック` / `20 Questions`): a fixed-length round played in front of a growing town. Each correct answer
   adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves
   on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
@@ -36,8 +36,13 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
 Both modes have a ranking. The result screen shows the player's own top three; the ranking page on the title
 screen shows the top five, either the player's own or those of everyone who plays on this device.
 
-The title screen also has a page for parents (long press `おうちの人へ`): recall speed over time from the
+The title screen also has a page for parents (long press `おうちの人へ` / `For parents`): recall speed over time from the
 20-question mode, slow facts, recent activity, players, and a reset.
+
+## Languages
+
+The game is in Japanese and English. It starts in the browser's language (English if that is neither) and the button
+at the bottom of the title screen switches. The choice is kept per device, for all players.
 
 ## Players
 
@@ -70,6 +75,7 @@ the top left; tap it to switch. Progress from before there were players belongs 
 - `src/records.ts`, `src/records-page.ts`: play log and the page for parents
 - `src/ranking.ts`, `src/ranking-page.ts`: high scores
 - `src/players-page.ts`: choosing who is playing
+- `src/i18n.ts`: all texts in Japanese and English
 - `src/ui.ts`: pieces shared by all screens
 - `src/town.ts`: scenery of the 20-question mode, with its SVG buildings
 - `src/fx.ts`, `src/audio.ts`, `src/sweets.ts`: particles, synthesized sound, SVG artwork

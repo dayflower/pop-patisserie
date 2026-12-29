@@ -1,4 +1,5 @@
 import type { Stats } from './game.ts';
+import { isLang, t, type Lang } from './i18n.ts';
 import type { Tops } from './ranking.ts';
 import type { LogEntry } from './records.ts';
 
@@ -6,6 +7,8 @@ import type { LogEntry } from './records.ts';
 const START_COINS = 3;
 const KEY = 'pop-patisserie:v1';
 const ROSTER_KEY = 'pop-patisserie:players';
+/** The language belongs to the device, like the list of players. */
+const LANG_KEY = 'pop-patisserie:lang';
 export const NAME_LENGTH = 12;
 
 export interface Player {
@@ -46,6 +49,24 @@ export const emptySave = (): Save => ({
 /** Player 1 keeps the key used before there were several players, so old progress stays theirs. */
 const saveKey = (id: number): string => (id === 1 ? KEY : `${KEY}:${id}`);
 
+/** The language chosen on this device, or null to follow the browser. */
+export function loadLang(): Lang | null {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    return isLang(saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLang(lang: Lang): void {
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    // See save().
+  }
+}
+
 export function loadRoster(): Roster {
   try {
     const saved = JSON.parse(localStorage.getItem(ROSTER_KEY) ?? 'null') as Roster | null;
@@ -56,7 +77,7 @@ export function loadRoster(): Roster {
   } catch {
     // Fall through to a single player.
   }
-  return { current: 1, players: [{ id: 1, name: 'プレイヤー1', icon: 0 }] };
+  return { current: 1, players: [{ id: 1, name: t.defaultName(1), icon: 0 }] };
 }
 
 export function saveRoster(roster: Roster): void {
@@ -71,7 +92,7 @@ export function saveRoster(roster: Roster): void {
 export function addPlayer(roster: Roster, icons: number): Player {
   const id = Math.max(...roster.players.map((p) => p.id)) + 1;
   const unused = Array.from({ length: icons }, (_, i) => i).find((i) => roster.players.every((p) => p.icon !== i));
-  const player = { id, name: `プレイヤー${id}`, icon: unused ?? id % icons };
+  const player = { id, name: t.defaultName(id), icon: unused ?? id % icons };
   roster.players.push(player);
   saveRoster(roster);
   return player;

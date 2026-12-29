@@ -1,7 +1,8 @@
 // Pieces shared by every screen.
 import { Sound } from './audio.ts';
 import { Fx } from './fx.ts';
-import { load, loadRoster, save as store, saveRoster, type Player } from './storage.ts';
+import { detectLang, lang, playerName, setLang, t, type Lang } from './i18n.ts';
+import { load, loadLang, loadRoster, save as store, saveLang, saveRoster, type Player } from './storage.ts';
 import { SWEETS } from './sweets.ts';
 
 /** Ignore taps this soon after a question appears: they are double taps, not answers. */
@@ -13,6 +14,20 @@ export const PARTY = ['#ffcc4d', '#ff7fa6', '#9ccc72', '#a57be0', '#ffffff'];
 export const app = document.querySelector<HTMLDivElement>('#app')!;
 export const back = new Fx(document.querySelector<HTMLCanvasElement>('#fx-back')!);
 export const front = new Fx(document.querySelector<HTMLCanvasElement>('#fx-front')!);
+
+function applyLang(next: Lang): void {
+  setLang(next);
+  // Also selects the right fonts and the voice of screen readers.
+  document.documentElement.lang = next;
+}
+applyLang(loadLang() ?? detectLang(navigator.languages));
+
+/** The caller redraws its screen afterwards. */
+export function toggleLang(): void {
+  applyLang(lang === 'ja' ? 'en' : 'ja');
+  saveLang(lang);
+}
+
 export const roster = loadRoster();
 /** Progress of the current player. Always this same object, refilled when the player changes. */
 export const data = load(roster.current);
@@ -49,7 +64,7 @@ export function show(html: string): void {
   app.innerHTML = `${html}<button class="mute" type="button"></button>`;
   const mute = $<HTMLButtonElement>('.mute');
   const label = () => {
-    mute.textContent = sound.muted ? '音 OFF' : '音 ON';
+    mute.textContent = t.sound(!sound.muted);
     mute.setAttribute('aria-pressed', String(!sound.muted));
   };
   label();
@@ -75,9 +90,9 @@ export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c)
 
 /** Portrait and name. */
 export const playerLabel = (p: Player): string =>
-  `<img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""><span>${escapeHtml(p.name)}</span>`;
+  `<img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""><span>${escapeHtml(playerName(p))}</span>`;
 
-export const coins = (n: number): string => `<i class="coin" aria-hidden="true"></i>コイン ${n}枚`;
+export const coins = (n: number): string => `<i class="coin" aria-hidden="true"></i>${t.coins(n)}`;
 
 /** Roll a number up to its new value. Returns a function that stops the animation. */
 export function countUp(el: HTMLElement, from: number, to: number, ms: number): () => void {

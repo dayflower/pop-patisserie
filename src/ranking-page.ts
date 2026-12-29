@@ -1,3 +1,4 @@
+import { t } from './i18n.ts';
 import { addRank, everyone, PODIUM, RANKS, type Rank } from './ranking.ts';
 import type { Mode } from './records.ts';
 import { load } from './storage.ts';
@@ -5,10 +6,9 @@ import { $, app, currentPlayer, data, playerLabel, roster, save, show } from './
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
-function when(t: number | null): string {
-  if (t === null) return '';
-  const date = new Date(t);
-  return date.toDateString() === new Date().toDateString() ? 'きょう' : date.toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' });
+function when(time: number | null): string {
+  if (time === null) return '';
+  return new Date(time).toDateString() === new Date().toDateString() ? t.today : t.date(time);
 }
 
 /** Save a finished game's score and describe it for the result screen. */
@@ -21,17 +21,17 @@ export function rankResult(mode: Mode, score: number): { record: boolean; ranked
   const ranked = place >= 0 && place < PODIUM;
   // Never tell the player that a score missed the list, only how close the next place is.
   const gap = !ranked && before.length >= PODIUM ? before[PODIUM - 1].score - score : null;
-  const goal = gap === null ? '' : gap === 0 ? `${PODIUM}位と おなじ！` : `${PODIUM}位まで あと ${gap.toLocaleString()}`;
+  const goal = gap === null ? '' : gap === 0 ? t.samePlace(PODIUM) : t.toPlace(PODIUM, gap.toLocaleString());
   return {
     record,
     ranked,
-    heading: record ? '自己ベスト更新！' : ranked ? `${place + 1}位に ランクイン！` : 'できあがり！',
+    heading: record ? t.newBest : ranked ? t.ranked(place + 1) : t.finished,
     goal,
     podium: `
       <ol class="podium">
         ${MEDALS.map((medal, i) => {
           const rank: Rank | undefined = list[i];
-          return `<li${i === place ? ' class="now"' : ''}><span>${medal}</span><b>${rank ? rank.score.toLocaleString() : '—'}</b><small>${i === place ? 'いま' : rank ? when(rank.t) : ''}</small></li>`;
+          return `<li${i === place ? ' class="now"' : ''}><span>${medal}</span><b>${rank ? rank.score.toLocaleString() : '—'}</b><small>${i === place ? t.now : rank ? when(rank.t) : ''}</small></li>`;
         }).join('')}
       </ol>`,
   };
@@ -45,10 +45,10 @@ export function showRanking(exit: () => void): void {
   const tab = (key: string, label: string) => `<button data-tab="${key}" type="button">${label}</button>`;
   show(`
     <main class="ranking">
-      <button class="quit" type="button">もどる</button>
-      <h1>ランキング</h1>
-      <div class="tabs">${tab('pop', 'はじけるパティスリー')}${tab('quiz', '20問アタック')}</div>
-      ${players.length > 1 ? `<div class="tabs">${tab('mine', 'じぶん')}${tab('all', 'みんな')}</div>` : ''}
+      <button class="quit" type="button">${t.back}</button>
+      <h1>${t.ranking}</h1>
+      <div class="tabs">${tab('pop', t.pop)}${tab('quiz', t.quiz)}</div>
+      ${players.length > 1 ? `<div class="tabs">${tab('mine', t.mine)}${tab('all', t.everyone)}</div>` : ''}
       <ol class="ranks"></ol>
     </main>`);
   const render = () => {

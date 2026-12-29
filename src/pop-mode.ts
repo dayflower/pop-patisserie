@@ -1,5 +1,6 @@
 import { calmMotion } from './fx.ts';
 import { FEVER_COMBO, multiplier, nextCombo, personalPace, recordAnswer, tierFor } from './game.ts';
+import { t } from './i18n.ts';
 import { STEP } from './physics.ts';
 import { blastPoints, Board, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, WIDE_BONUS, type Sphere } from './pop.ts';
 import { rankResult } from './ranking-page.ts';
@@ -26,15 +27,6 @@ const HINT_FACTOR = 0.5;
 /** Announce the end from this many moves on. */
 const LAST_MOVES = 5;
 const LONGEST_RECALL = 15000;
-/** Guidance for the very first moves, one line per move. */
-const LESSONS = [
-  '光っているお菓子が答え。タップ！',
-  'つながった同じ色は、いっしょにはじけるよ',
-  '式は2つ。好きなほうから解いてOK',
-  '残した式は、得点がどんどんアップ！',
-  `${START_MOVES}回はじけたら、おしまい。下の数字を見てね`,
-  `${REFUND_BLAST}個以上まとめて消すと、回数が減らないよ`,
-];
 
 /** `earn` starts the mode where coins are won. */
 export function playPop(exit: () => void, earn: () => void): void {
@@ -61,7 +53,9 @@ export function playPop(exit: () => void, earn: () => void): void {
   let solvedAt = performance.now();
   const askedAt = [solvedAt, solvedAt];
   const hinted = [false, false];
-  /** Index into LESSONS, or -1 once taught. */
+  /** Guidance for the very first moves, one line per move. */
+  const lessons = t.lessons(START_MOVES, REFUND_BLAST);
+  /** Index into `lessons`, or -1 once taught. */
   let lesson = data.popTaught ? -1 : 0;
   let wobble: { body: Sphere; until: number } | null = null;
   let stopScore = () => {};
@@ -74,7 +68,7 @@ export function playPop(exit: () => void, earn: () => void): void {
       <section class="field"><canvas></canvas><p class="coach" aria-live="polite"></p><p class="praise" aria-hidden="true"></p></section>
       <p class="status"><span class="moves"></span><span class="combo"></span></p>
       <p class="score">0</p>
-      <button class="quit" type="button">やめる</button>
+      <button class="quit" type="button">${t.quit}</button>
     </main>`);
 
   const canvas = $<HTMLCanvasElement>('.field canvas');
@@ -95,13 +89,13 @@ export function playPop(exit: () => void, earn: () => void): void {
 
   const renderBonus = () => {
     orderLabels.forEach((el, i) => {
-      if (board.bonus[i] > 1) el.dataset.bonus = `${board.bonus[i]}倍`;
+      if (board.bonus[i] > 1) el.dataset.bonus = t.bonus(board.bonus[i]);
       else delete el.dataset.bonus;
       el.classList.toggle('hot', board.bonus[i] >= WIDE_BONUS);
     });
   };
   const renderLesson = () => {
-    $('.coach').textContent = lesson >= 0 ? LESSONS[lesson] : '';
+    $('.coach').textContent = lesson >= 0 ? lessons[lesson] : '';
     orderLabels[1].classList.toggle('dim', lesson === 0);
   };
   const renderOrder = (i: number) => {
@@ -112,7 +106,7 @@ export function playPop(exit: () => void, earn: () => void): void {
   };
   const renderStatus = () => {
     const label = $('.moves');
-    label.textContent = `あと ${moves}回`;
+    label.textContent = t.moves(moves);
     label.style.setProperty('--left', `${(moves / START_MOVES) * 100}%`);
     label.classList.toggle('last', moves <= LAST_MOVES);
     $('.combo').textContent = combo >= 2 ? `${combo} COMBO ×${multiplier(combo)}` : '';
@@ -127,7 +121,7 @@ export function playPop(exit: () => void, earn: () => void): void {
   const shake = (px: number) => {
     if (calmMotion.matches) return;
     $('.field').animate(
-      [`${px}px, ${-px}px`, `${-px}px, ${px / 2}px`, `${px / 2}px, ${px / 3}px`, `${-px / 3}px, 0`, '0, 0'].map((t) => ({ transform: `translate(${t})` })),
+      [`${px}px, ${-px}px`, `${-px}px, ${px / 2}px`, `${px / 2}px, ${px / 3}px`, `${-px / 3}px, 0`, '0, 0'].map((offset) => ({ transform: `translate(${offset})` })),
       { duration: 260 },
     );
   };
@@ -180,13 +174,13 @@ export function playPop(exit: () => void, earn: () => void): void {
     gain(points);
     sound.correct(count >= STAR_BLAST ? 'cake' : count >= 3 ? 'macaron' : 'cookie', combo);
     if (count >= STAR_BLAST) sound.boom(0.05, Math.min(3, count - STAR_BLAST + 1));
-    if (count >= REFUND_BLAST) praise(`${count}個！ 回数そのまま`, true);
-    else if (moves === LAST_MOVES || moves === 1) praise(moves === 1 ? 'ラスト1回！' : `あと${moves}回！`);
+    if (count >= REFUND_BLAST) praise(t.freeMove(count), true);
+    else if (moves === LAST_MOVES || moves === 1) praise(t.movesPraise(moves));
     else if (stars) praise('STAR BOMB!!', true);
-    else if (count >= STAR_BLAST) praise(`${count}個！`);
-    else if (bonus >= WIDE_BONUS) praise(`${bonus}倍ゲット！`);
-    else if (tier === 'cake') praise('はやい！');
-    if (lesson >= 0 && ++lesson >= LESSONS.length) {
+    else if (count >= STAR_BLAST) praise(t.blast(count));
+    else if (bonus >= WIDE_BONUS) praise(t.bonusPraise(bonus));
+    else if (tier === 'cake') praise(t.quick);
+    if (lesson >= 0 && ++lesson >= lessons.length) {
       lesson = -1;
       data.popTaught = true;
     }
@@ -232,7 +226,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     save();
     sound.stopMusic();
     const rest = [...board.bodies].sort((x, y) => y.y - x.y);
-    praise('ラストボーナス！', true);
+    praise(t.lastBonus, true);
     rest.forEach((b, i) => later(() => {
       burst(b, i, 1.4);
       gain(100);
@@ -309,7 +303,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     // The first lesson already points at the answer, at no cost.
     if (!ended && !hinted[0] && lesson !== 0 && stuck) {
       hinted[0] = hinted[1] = true;
-      $('.coach').textContent = '光っているのが答え（得点は半分）';
+      $('.coach').textContent = t.hint;
     }
     // Join sweets that would go off together, so the groups are obvious.
     ctx.lineWidth = shape.radius * 0.95;
@@ -398,7 +392,7 @@ export function playPop(exit: () => void, earn: () => void): void {
   renderOrder(1);
   renderStatus();
   renderLesson();
-  if (lesson < 0) praise('答えをタップ！');
+  if (lesson < 0) praise(t.tapAnswer);
   sound.startMusic();
   raf = requestAnimationFrame(frame);
 }
@@ -409,13 +403,13 @@ function showPopResult(score: number, biggest: number, exit: () => void, earn: (
     <main class="result">
       <h2>${heading}</h2>
       <p class="total">0</p>
-      <p class="best">最大 ${biggest}個 まとめてドカン！</p>
+      <p class="best">${t.popBest(biggest)}</p>
       ${goal ? `<p class="best">${goal}</p>` : ''}
       ${podium}
       <p class="purse">${coins(data.coins)}</p>
       <div class="actions">
-        <button class="primary" type="button">${data.coins > 0 ? 'もう1回' : '20問でコインをゲット'}</button>
-        <button class="secondary" type="button">おわる</button>
+        <button class="primary" type="button">${data.coins > 0 ? t.again : t.earnCoins}</button>
+        <button class="secondary" type="button">${t.exit}</button>
       </div>
     </main>`);
   sound.finish();
