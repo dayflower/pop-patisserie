@@ -41,7 +41,9 @@ both portrait and landscape.
 
 ## Saved data
 
-- Progress lives in `localStorage` under one key. Mutate the shared `data` from `ui.ts`, then call `save(data)`.
+- Progress lives in `localStorage` under one key per player, and the list of players under another. Player 1
+  keeps the original key. Mutate the shared `data` from `ui.ts`, then call `save()` from `ui.ts`.
+- `data` is refilled in place by `switchPlayer()`. Call that only outside a game.
 - Existing saves must keep loading. Give each new `Save` field a default in `emptySave()`; the merge in
   `load()` is shallow, so fields added inside nested objects need their own fallback.
 - Keep `stats` (20 questions) and `popStats` (pop puzzle) separate, because their times are not comparable.
