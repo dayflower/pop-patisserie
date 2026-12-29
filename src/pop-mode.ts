@@ -23,6 +23,8 @@ const HINT_MISSES = 2;
 const HINT_DELAY = 3000;
 /** Answers that were pointed out earn less than recalled ones. */
 const HINT_FACTOR = 0.5;
+/** Announce the end from this many moves on. */
+const LAST_MOVES = 5;
 const LONGEST_RECALL = 15000;
 /** Guidance for the very first moves, one line per move. */
 const LESSONS = [
@@ -30,6 +32,8 @@ const LESSONS = [
   'つながった同じ色は、いっしょにはじけるよ',
   '式は2つ。好きなほうから解いてOK',
   '残した式は、得点がどんどんアップ！',
+  `${START_MOVES}回はじけたら、おしまい。下の数字を見てね`,
+  `${REFUND_BLAST}個以上まとめて消すと、回数が減らないよ`,
 ];
 
 /** `earn` starts the mode where coins are won. */
@@ -107,7 +111,10 @@ export function playPop(exit: () => void, earn: () => void): void {
     orderLabels[i].animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 160, easing: 'ease-out' });
   };
   const renderStatus = () => {
-    $('.moves').textContent = `のこり ${moves}手`;
+    const label = $('.moves');
+    label.textContent = `あと ${moves}回`;
+    label.style.setProperty('--left', `${(moves / START_MOVES) * 100}%`);
+    label.classList.toggle('last', moves <= LAST_MOVES);
     $('.combo').textContent = combo >= 2 ? `${combo} COMBO ×${multiplier(combo)}` : '';
     document.body.classList.toggle('fever', combo >= FEVER_COMBO);
     sound.intensity = combo;
@@ -173,7 +180,8 @@ export function playPop(exit: () => void, earn: () => void): void {
     gain(points);
     sound.correct(count >= STAR_BLAST ? 'cake' : count >= 3 ? 'macaron' : 'cookie', combo);
     if (count >= STAR_BLAST) sound.boom(0.05, Math.min(3, count - STAR_BLAST + 1));
-    if (count >= REFUND_BLAST) praise(`${count}個！ +1手`, true);
+    if (count >= REFUND_BLAST) praise(`${count}個！ 回数そのまま`, true);
+    else if (moves === LAST_MOVES || moves === 1) praise(moves === 1 ? 'ラスト1回！' : `あと${moves}回！`);
     else if (stars) praise('STAR BOMB!!', true);
     else if (count >= STAR_BLAST) praise(`${count}個！`);
     else if (bonus >= WIDE_BONUS) praise(`${bonus}倍ゲット！`);
@@ -189,6 +197,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     save(data);
     renderOrder(index);
     renderStatus();
+    $('.moves').animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
     if (moves <= 0) {
       ended = true;
       later(finish, depth * RIPPLE + 900);
