@@ -8,10 +8,10 @@ import {
 import { Jar } from './jar.ts';
 import { playPop } from './pop-mode.ts';
 import { logGame } from './records.ts';
+import { showPlayers } from './players-page.ts';
 import { showRecords } from './records-page.ts';
-import { save } from './storage.ts';
 import { pickSweet, SWEETS, type Sweet } from './sweets.ts';
-import { $, app, back, coins, countUp, data, front, HOLE_ALLOWANCE, PARTY, screen, show, sound, TAP_GUARD } from './ui.ts';
+import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, PARTY, playerLabel, roster, save, screen, show, sound, TAP_GUARD } from './ui.ts';
 
 /** Coins for finishing a round, however many answers were wrong. */
 const QUIZ_COINS = 3;
@@ -39,6 +39,7 @@ function showTitle(): void {
       </div>
       <p class="purse">${data.coins > 0 ? coins(data.coins) : `20問でコイン${QUIZ_COINS}枚！<br>はじけるパティスリーで遊べるよ`}</p>
       <button class="parents" type="button">おうちの人へ（長押し）</button>
+      ${roster.players.length > 1 ? `<button class="player" type="button">${playerLabel(currentPlayer())}<b>かえる</b></button>` : ''}
     </main>`);
   // A long press keeps children from landing on a page about their speed by accident.
   let hold = 0;
@@ -59,6 +60,7 @@ function showTitle(): void {
     if (e.detail === 0) open();
   });
   screen.leave = () => clearTimeout(hold);
+  if (roster.players.length > 1) $('.player').onclick = () => showPlayers(showTitle);
   $('.primary').onclick = startPop;
   $('.quiz-start').onclick = play;
   screen.onKey = (key) => {
@@ -69,7 +71,7 @@ function showTitle(): void {
 function play(): void {
   const round = createRound(data.stats, data.lastRound);
   data.lastRound = round.map((q) => factKey(q.a, q.b));
-  save(data);
+  save();
   const pace = personalPace(data.stats);
   const made: Sweet[] = [];
   let index = 0;
@@ -268,7 +270,7 @@ function play(): void {
     }
     recordAnswer(data.stats, q, correct, ms);
     if (correct && ms !== null && !q.retry && !q.hole) times.push(ms);
-    save(data);
+    save();
     combo = nextCombo(combo, correct);
     bestCombo = Math.max(bestCombo, combo);
     dots[index].classList.remove('now');
@@ -366,7 +368,7 @@ function showResult(made: Sweet[], bestCombo: number, score: number): void {
   data.bestScore = Math.max(data.bestScore, score);
   const earned = QUIZ_COINS + (record ? RECORD_COINS : 0);
   data.coins += earned;
-  save(data);
+  save();
   const order = { special: 0, cake: 1, macaron: 2, cookie: 3 };
   const shelf = [...made].sort((a, b) => order[a.tier] - order[b.tier]);
   show(`

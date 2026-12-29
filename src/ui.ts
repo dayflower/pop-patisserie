@@ -1,7 +1,8 @@
 // Pieces shared by every screen.
 import { Sound } from './audio.ts';
 import { Fx } from './fx.ts';
-import { load, save } from './storage.ts';
+import { load, loadRoster, save as store, saveRoster, type Player } from './storage.ts';
+import { SWEETS } from './sweets.ts';
 
 /** Ignore taps this soon after a question appears: they are double taps, not answers. */
 export const TAP_GUARD = 150;
@@ -12,7 +13,10 @@ export const PARTY = ['#ffcc4d', '#ff7fa6', '#9ccc72', '#a57be0', '#ffffff'];
 export const app = document.querySelector<HTMLDivElement>('#app')!;
 export const back = new Fx(document.querySelector<HTMLCanvasElement>('#fx-back')!);
 export const front = new Fx(document.querySelector<HTMLCanvasElement>('#fx-front')!);
-export const data = load();
+export const roster = loadRoster();
+/** Progress of the current player. Always this same object, refilled when the player changes. */
+export const data = load(roster.current);
+export const save = (): void => store(roster.current, data);
 export const sound = new Sound();
 sound.muted = data.muted;
 
@@ -51,11 +55,27 @@ export function show(html: string): void {
   label();
   mute.onclick = () => {
     data.muted = sound.muted = !sound.muted;
-    save(data);
+    save();
     label();
     mute.blur();
   };
 }
+
+export const currentPlayer = (): Player => roster.players.find((p) => p.id === roster.current)!;
+
+/** Call only from screens outside a game. Sound belongs to the device, so it carries over. */
+export function switchPlayer(id: number): void {
+  roster.current = id;
+  saveRoster(roster);
+  Object.assign(data, load(id), { muted: sound.muted });
+  save();
+}
+
+export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Portrait and name. */
+export const playerLabel = (p: Player): string =>
+  `<img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""><span>${escapeHtml(p.name)}</span>`;
 
 export const coins = (n: number): string => `<i class="coin" aria-hidden="true"></i>コイン ${n}枚`;
 

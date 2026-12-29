@@ -4,6 +4,20 @@ import type { LogEntry } from './records.ts';
 /** Enough to find out that the pop puzzle is fun before having to earn a turn. */
 const START_COINS = 3;
 const KEY = 'pop-patisserie:v1';
+const ROSTER_KEY = 'pop-patisserie:players';
+export const NAME_LENGTH = 12;
+
+export interface Player {
+  id: number;
+  name: string;
+  /** Index into the sweets, used as a portrait. */
+  icon: number;
+}
+
+export interface Roster {
+  current: number;
+  players: Player[];
+}
 
 export interface Save {
   muted: boolean;
@@ -28,18 +42,65 @@ export const emptySave = (): Save => ({
   coins: START_COINS, log: [],
 });
 
-export function load(): Save {
+/** Player 1 keeps the key used before there were several players, so old progress stays theirs. */
+const saveKey = (id: number): string => (id === 1 ? KEY : `${KEY}:${id}`);
+
+export function loadRoster(): Roster {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ROSTER_KEY) ?? 'null') as Roster | null;
+    if (saved?.players?.length) {
+      const known = saved.players.some((p) => p.id === saved.current);
+      return { players: saved.players, current: known ? saved.current : saved.players[0].id };
+    }
+  } catch {
+    // Fall through to a single player.
+  }
+  return { current: 1, players: [{ id: 1, name: 'プレイヤー1', icon: 0 }] };
+}
+
+export function saveRoster(roster: Roster): void {
+  try {
+    localStorage.setItem(ROSTER_KEY, JSON.stringify(roster));
+  } catch {
+    // See save().
+  }
+}
+
+/** `icons` is the number of available portraits. */
+export function addPlayer(roster: Roster, icons: number): Player {
+  const id = Math.max(...roster.players.map((p) => p.id)) + 1;
+  const unused = Array.from({ length: icons }, (_, i) => i).find((i) => roster.players.every((p) => p.icon !== i));
+  const player = { id, name: `プレイヤー${id}`, icon: unused ?? id % icons };
+  roster.players.push(player);
+  saveRoster(roster);
+  return player;
+}
+
+/** Deletes a player with all their progress. The last player always stays. */
+export function removePlayer(roster: Roster, id: number): void {
+  if (roster.players.length < 2) return;
+  roster.players = roster.players.filter((p) => p.id !== id);
+  if (roster.current === id) roster.current = roster.players[0].id;
+  saveRoster(roster);
+  try {
+    localStorage.removeItem(saveKey(id));
+  } catch {
+    // See save().
+  }
+}
+
+export function load(id: number): Save {
   try {
     // Fields added since the data was saved fall back to their defaults.
-    return { ...emptySave(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    return { ...emptySave(), ...JSON.parse(localStorage.getItem(saveKey(id)) ?? '{}') };
   } catch {
     return emptySave();
   }
 }
 
-export function save(data: Save): void {
+export function save(id: number, data: Save): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(saveKey(id), JSON.stringify(data));
   } catch {
     // Storage may be unavailable (private browsing). The game still works.
   }
