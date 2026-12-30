@@ -38,6 +38,33 @@ const modeButton = (cls: string, sweet: number, label: string, tag: string, tagL
     <b role="img" aria-label="${tagLabel}">${tag}</b>
   </button>`;
 
+/** Now and then one sweet jiggles like jelly, or all of them in a wave. Returns a function that stops it. */
+function jiggleSweets(sweets: HTMLElement[]): () => void {
+  let timer = 0;
+  let last = -1;
+  const jiggle = (el: HTMLElement, delay = 0) =>
+    el.animate(
+      ['1, 1', '1.13, .87', '.91, 1.1', '1.07, .94', '.96, 1.04', '1.02, .98', '1, 1'].map((scale) => ({ transform: `scale(${scale})` })),
+      { duration: 850, delay, easing: 'ease-in-out' },
+    );
+  const wait = (ms: number) => {
+    timer = window.setTimeout(() => {
+      // Checked every time, since the setting can change while the title is open.
+      if (!calmMotion.matches) {
+        if (Math.random() < 0.25) sweets.forEach((el, i) => jiggle(el, i * 90));
+        else {
+          // Never the same sweet twice in a row.
+          last = (last + 1 + Math.floor(Math.random() * (sweets.length - 1))) % sweets.length;
+          jiggle(sweets[last]);
+        }
+      }
+      wait(2500 + Math.random() * 3000);
+    }, ms);
+  };
+  wait(1200);
+  return () => clearTimeout(timer);
+}
+
 function showTitle(): void {
   const coin = '<i class="coin"></i>';
   const canPay = data.coins > 0;
@@ -80,7 +107,11 @@ function showTitle(): void {
   parents.addEventListener('click', (e) => {
     if (e.detail === 0) open();
   });
-  screen.leave = () => clearTimeout(hold);
+  const stopJiggling = jiggleSweets([...app.querySelectorAll<HTMLElement>('.title-sweets img')]);
+  screen.leave = () => {
+    clearTimeout(hold);
+    stopJiggling();
+  };
   if (roster.players.length > 1) $('.player').onclick = () => showPlayers(showTitle);
   $('.lang').onclick = () => {
     toggleLang();

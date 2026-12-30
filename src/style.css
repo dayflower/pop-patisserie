@@ -80,7 +80,7 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
 }
 .title h1 { font-size: clamp(40px, 10vw, 92px); font-weight: 700; line-height: 1; text-align: center; }
 .title-sweets { display: flex; align-items: flex-end; }
-.title-sweets img { width: min(16vw, 18vh, 150px); }
+.title-sweets img { width: min(16vw, 18vh, 150px); transform-origin: bottom; }
 .title-sweets img:nth-child(3) { width: min(22vw, 25vh, 210px); }
 .title .actions { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 16px; width: min(100%, 420px); }
 .title .to-ranking { align-self: center; min-height: 48px; font-size: 18px; }
