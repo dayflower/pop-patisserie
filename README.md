@@ -63,7 +63,7 @@ The build uses relative paths, so `dist/` can be served from any folder. The ico
   number of mistakes, plus one for a personal best. New players start with three coins.
 
 The title screen shows the five modes, each with the coins it costs or earns. The four that cost coins have equal
-weight, two by two; one that the player cannot afford stays in place but cannot be pressed. 20 questions can always be played. The arrow keys choose, and Enter starts.
+weight, two by two or in a row on wide screens; one that the player cannot afford stays in place but cannot be pressed. 20 questions can always be played. The arrow keys choose, and Enter starts.
 Every few seconds one of the sweets at the top jiggles, or all of them in a wave, unless the device asks for reduced motion.
 Its stripes take one of six colours, a different one each time the page is loaded or a game is finished. All other screens are mint.
 

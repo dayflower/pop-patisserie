@@ -115,9 +115,9 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
 .to-suika { --mode-deep: #55298a; background: #7c45bd; }
 .to-cake { --mode-deep: #7d3d00; background: #b35a00; }
 .to-land { --mode-deep: #4a2716; background: #7a4a34; }
-/* Two by two, with the name below, so that all games fit on a phone. */
+/* Two by two, so that all games fit on a phone. Pictures and coins line up at the top and names at the bottom, whether they take one line or two. */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-.title .tiles .mode { flex-wrap: wrap; justify-content: space-between; align-content: center; gap: 2px 8px; min-height: 92px; padding: 8px 14px 10px; border-radius: 26px; font-size: clamp(14px, 4vw, 19px); }
+.title .tiles .mode { flex-wrap: wrap; place-content: space-between; gap: 2px 8px; min-height: 92px; padding: 8px 14px 10px; border-radius: 26px; font-size: clamp(14px, 4vw, 19px); }
 .tiles .mode img { order: 0; }
 .tiles .mode b { order: 1; font-size: 20px; }
 .tiles .mode span { order: 2; flex: 1 0 100%; text-align: center; line-height: 1.15; white-space: normal; word-break: keep-all; }
@@ -945,6 +945,13 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 @media (orientation: portrait) and (max-height: 600px) {
   .title { gap: 8px; }
   .title-foot button { padding: 0 10px; font-size: 13px; }
+}
+
+/* All four in a row where the names still fit in a readable size. In landscape they have only half of the width. */
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 601px), (min-width: 1100px) and (min-height: 601px) {
+  .title .actions { width: min(100%, 680px); }
+  .title .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .title .tiles .mode { min-height: 112px; padding: 10px 10px 12px; font-size: 17px; }
 }
 
 /* Room for a long score beside "Sound OFF" on phones. */
