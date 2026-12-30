@@ -44,7 +44,6 @@ const ja = {
   closeRetry: 'おしい！ あとでリベンジできるよ',
   quizBest: (combo: number, goal: string): string => `最高 ${combo} COMBO${goal && ` ・ ${goal}`}`,
   earned: (n: number, record: boolean, total: number): string => `+${n}枚 ゲット！${record ? '（ベスト +1）' : ''} いま ${total}枚`,
-  toPop: 'はじけるパティスリーへ',
 
   // Pop puzzle
   lessons: (moves: number, refund: number): string[] => [
@@ -177,7 +176,6 @@ const en: Messages = {
   closeRetry: 'So close! Try again later',
   quizBest: (combo, goal) => `Best ${combo} COMBO${goal && ` · ${goal}`}`,
   earned: (n, record, total) => `+${count(n, 'coin')}!${record ? ' (Best +1)' : ''} Now you have ${total}`,
-  toPop: 'Play Pop Puzzle',
 
   lessons: (moves, refund) => [
     'The glowing sweet is the answer. Tap it!',

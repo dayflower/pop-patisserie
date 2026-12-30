@@ -429,9 +429,8 @@ function showResult(town: Town, bestCombo: number, score: number): void {
       ${podium}
       <p class="purse earned"><i class="coin" aria-hidden="true"></i>${t.earned(earned, record, data.coins)}</p>
       <div class="actions">
-        <button class="primary" type="button">${t.toPop}</button>
-        <button class="secondary again" type="button">${t.again}</button>
-        <button class="secondary exit" type="button">${t.exit}</button>
+        <button class="primary" type="button">${t.again}</button>
+        <button class="secondary" type="button">${t.exit}</button>
       </div>
     </main>`);
   $('.showcase').append(town.el);
@@ -448,13 +447,12 @@ function showResult(town: Town, bestCombo: number, score: number): void {
     timers.forEach(clearTimeout);
     stopCount();
   };
-  $('.primary').onclick = startPop;
-  $('.again').onclick = play;
-  $('.exit').onclick = showTitle;
+  $('.primary').onclick = play;
+  $('.secondary').onclick = showTitle;
   // Ignore keys briefly so a leftover keystroke cannot skip the showcase.
   const openedAt = performance.now();
   screen.onKey = (key) => {
-    if (performance.now() - openedAt > 500 && (key === 'Enter' || key === ' ')) startPop();
+    if (performance.now() - openedAt > 500 && (key === 'Enter' || key === ' ')) play();
   };
 }
 
