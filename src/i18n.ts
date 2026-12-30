@@ -1,4 +1,5 @@
 // Every text shown in the game, in each language. No DOM or storage, so it can be tested.
+import type { Problem } from './backup.ts';
 import type { Speed } from './records.ts';
 import type { Level, Stage } from './suika.ts';
 
@@ -7,12 +8,15 @@ export type Lang = 'ja' | 'en';
 const jaDate = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric' });
 // A month name, because English readers disagree about which number comes first.
 const enDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const jaMoment = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeStyle: 'short' });
+const enMoment = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'short' });
 
 const ja = {
   /** Label of the button that switches to the other language, written in that language. */
   switchTo: 'English',
   sound: (on: boolean): string => (on ? '音 ON' : '音 OFF'),
   date: (t: number): string => jaDate.format(t),
+  moment: (t: number): string => jaMoment.format(t),
   today: 'きょう',
   now: 'いま',
   back: 'もどる',
@@ -152,6 +156,24 @@ const ja = {
   eraseWarning: (name: string): string => `${name}の記録とコインと絵を消しますか？ 元には戻せません。`,
   erased: '記録を消しました',
   eraseHelp: '「記録だけ消す」は、速さの記録、ランキング、コイン、絵を全部消して、最初の状態（コイン3枚）に戻します。大人が試したあと、お子さんに渡す前に使ってください。',
+  backup: '進捗の引っこし',
+  backupLead: 'この端末の全員の進捗を1つのファイルに書き出して、ほかの端末やブラウザーで読み込めます。',
+  exportAll: '書き出す',
+  importAll: '読み込む',
+  exported: 'ファイルを書き出しました',
+  exportFailed: 'ファイルを書き出せませんでした。',
+  importWarning: 'この端末の今の進捗をすべて消して、このファイルの進捗に置き換えますか？ 元には戻せません。',
+  exportedAt: '書き出した日時',
+  replace: '置き換える',
+  imported: '進捗を読み込みました',
+  importProblem: {
+    broken: 'ファイルを読めませんでした。壊れているか、このゲームのファイルではありません。',
+    other: 'このゲームの進捗のファイルではありません。',
+    newer: '新しいバージョンのゲームで書き出したファイルです。ページを再読み込みして、ゲームを新しくしてから試してください。',
+  } as Record<Problem, string>,
+  importFailed: '保存できませんでした。空き容量などを確かめてください。',
+  unchanged: '今の進捗はそのままです。',
+  backupHelp: '進捗は、ブラウザーとアドレスごとに別々に保存されます。iPhoneやiPadでは、Safariとホーム画面のアプリも別々です。元のほうで書き出し、新しいほうで読み込んでください。ファイルには、遊ぶ人の名前、記録、ランキング、コイン、絵、言語が入ります。',
 };
 
 export type Messages = typeof ja;
@@ -163,6 +185,7 @@ const en: Messages = {
   switchTo: '日本語',
   sound: (on) => (on ? 'Sound ON' : 'Sound OFF'),
   date: (t) => enDate.format(t),
+  moment: (t) => enMoment.format(t),
   today: 'Today',
   now: 'Now',
   back: 'Back',
@@ -294,6 +317,24 @@ const en: Messages = {
   eraseWarning: (name) => `Erase the records, coins and pictures of ${name}? This cannot be undone.`,
   erased: 'Records erased',
   eraseHelp: '“Erase records” erases all speed records, high scores, coins and pictures, and the player starts over with 3 coins. Use it after trying the game yourself, before handing it to your child.',
+  backup: 'Move progress',
+  backupLead: 'Export the progress of all players on this device to one file, and import it on another device or browser.',
+  exportAll: 'Export',
+  importAll: 'Import',
+  exported: 'File exported',
+  exportFailed: 'The file could not be exported.',
+  importWarning: 'Erase all progress on this device and replace it with the progress in this file? This cannot be undone.',
+  exportedAt: 'Exported',
+  replace: 'Replace',
+  imported: 'Progress imported',
+  importProblem: {
+    broken: 'The file could not be read. It is damaged, or not from this game.',
+    other: 'This is not a progress file from this game.',
+    newer: 'This file is from a newer version of the game. Reload the page to update the game, then try again.',
+  },
+  importFailed: 'The progress could not be saved. Check that the device has free space.',
+  unchanged: 'Your current progress has not changed.',
+  backupHelp: 'Progress is stored separately for each browser and address. On iPhone and iPad, Safari and the home screen app are separate too. Export from the old one, then import into the new one. The file holds player names, records, high scores, coins, pictures and the language.',
 };
 
 export const MESSAGES: Record<Lang, Messages> = { ja, en };

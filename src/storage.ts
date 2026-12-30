@@ -1,3 +1,4 @@
+import type { Progress } from './backup.ts';
 import type { Stats } from './game.ts';
 import { isLang, t, type Lang } from './i18n.ts';
 import { emptyAlbum, type Album } from './pictures.ts';
@@ -137,13 +138,18 @@ export function removePlayer(roster: Roster, id: number): void {
   }
 }
 
+/** Bring a save of any age up to date. Its values are taken as they are. */
+export function completeSave(old: Record<string, any>): Save {
+  // Fields added since the data was saved fall back to their defaults.
+  // A single best score per mode was kept before there were rankings.
+  const { bestScore = 0, popBest = 0, ...saved } = old;
+  const top = (score: number) => (score > 0 ? [{ score, t: null }] : []);
+  return { ...emptySave(), ...saved, tops: { ...emptyTops(), pop: top(popBest), quiz: top(bestScore), ...saved.tops } };
+}
+
 export function load(id: number): Save {
   try {
-    // Fields added since the data was saved fall back to their defaults.
-    // A single best score per mode was kept before there were rankings.
-    const { bestScore = 0, popBest = 0, ...saved } = JSON.parse(localStorage.getItem(saveKey(id)) ?? '{}');
-    const top = (score: number) => (score > 0 ? [{ score, t: null }] : []);
-    return { ...emptySave(), ...saved, tops: { ...emptyTops(), pop: top(popBest), quiz: top(bestScore), ...saved.tops } };
+    return completeSave(JSON.parse(localStorage.getItem(saveKey(id)) ?? '{}'));
   } catch {
     return emptySave();
   }
@@ -154,5 +160,38 @@ export function save(id: number, data: Save): void {
     localStorage.setItem(saveKey(id), JSON.stringify(data));
   } catch {
     // Storage may be unavailable (private browsing). The game still works.
+  }
+}
+
+/** Replace the progress of every player on this device. If that fails, puts everything back and returns false. */
+export function replaceProgress({ lang, roster, saves }: Progress): boolean {
+  const next = new Map<string, string | null>();
+  // Players who are not in the new list go away.
+  for (const { id } of loadRoster().players) next.set(saveKey(id), null);
+  for (const { id } of roster.players) next.set(saveKey(id), JSON.stringify(saves[id]));
+  next.set(ROSTER_KEY, JSON.stringify(roster));
+  next.set(LANG_KEY, lang);
+
+  const write = (values: Map<string, string | null>) => {
+    // Remove first: old and new progress together may not fit.
+    for (const key of values.keys()) localStorage.removeItem(key);
+    for (const [key, value] of values) if (value !== null) localStorage.setItem(key, value);
+  };
+  const before = new Map<string, string | null>();
+  try {
+    for (const key of next.keys()) before.set(key, localStorage.getItem(key));
+  } catch {
+    return false;
+  }
+  try {
+    write(next);
+    return true;
+  } catch {
+    try {
+      write(before);
+    } catch {
+      // It fitted before, so only storage that has stopped working gets here.
+    }
+    return false;
   }
 }

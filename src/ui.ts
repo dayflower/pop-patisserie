@@ -1,8 +1,9 @@
 // Pieces shared by every screen.
 import { Sound } from './audio.ts';
+import type { Progress } from './backup.ts';
 import { calmMotion, Fx } from './fx.ts';
 import { detectLang, lang, playerName, setLang, t, type Lang } from './i18n.ts';
-import { load, loadGround, loadLang, loadRoster, save as store, saveGround, saveLang, saveRoster, type Player } from './storage.ts';
+import { load, loadGround, loadLang, loadRoster, replaceProgress, save as store, saveGround, saveLang, saveRoster, type Player } from './storage.ts';
 import { SWEETS } from './sweets.ts';
 
 /** Ignore taps this soon after a question appears: they are double taps, not answers. */
@@ -121,6 +122,19 @@ export function switchPlayer(id: number): void {
   saveRoster(roster);
   Object.assign(data, load(id), { muted: sound.muted });
   save();
+}
+
+/**
+ * Take over the progress of a whole device. Returns false if it could not be saved, with everything as before.
+ * Call only from screens outside a game, and redraw afterwards.
+ */
+export function restoreProgress(progress: Progress): boolean {
+  if (!replaceProgress(progress)) return false;
+  Object.assign(roster, loadRoster());
+  Object.assign(data, load(roster.current));
+  sound.muted = data.muted;
+  applyLang(loadLang() ?? detectLang(navigator.languages));
+  return true;
 }
 
 export const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

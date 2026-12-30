@@ -47,6 +47,8 @@ both portrait and landscape.
 - `data` is refilled in place by `switchPlayer()`. Call that only outside a game.
 - Existing saves must keep loading. Give each new `Save` field a default in `emptySave()`; the merge in
   `load()` is shallow, so fields added inside nested objects need their own fallback.
+- Exported files are checked field by field in `backup.ts`. Give each new `Save` field a check in `SAVE_CHECKS`, and raise
+  `BACKUP_VERSION` when older versions of the game could not read the new files.
 - Keep `stats` (20 questions) and `popStats` (pop puzzle) separate, because their times are not comparable.
 - `album` refers to pictures by id and only counts their dots: keep the ids in `picture-data.ts` and the order in `scatter()`.
 - Facts are keyed with `factKey()`: 7×8 and 8×7 are the same fact.

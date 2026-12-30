@@ -50,6 +50,7 @@ screen shows the top five, either the player's own or those of everyone who play
 The title screen also has a page for parents (long press `おうちの人へ` / `For parents`). It starts with the players, each
 of whom can be renamed, reset or removed. Choosing one shows their records below, without changing who is playing:
 recall speed over time from the 20-question mode, slow facts and recent activity.
+At the bottom, progress can be exported and imported (see [Moving progress](#moving-progress)).
 
 ## Pictures
 
@@ -72,6 +73,18 @@ at the bottom of the title screen switches. The choice is kept per device, for a
 Siblings can share a device: each player has their own progress, rankings, coins and pictures. Add, rename
 and remove players on the page for parents. With two or more, the title screen shows who is playing at
 the top left; tap it to switch. Progress from before there were players belongs to the first one.
+
+## Moving progress
+
+Browsers keep progress separately for each address, and iOS also separates Safari from a home screen app. To move it,
+use `書き出す` / `Export` at the bottom of the page for parents, then `読み込む` / `Import` in the new place.
+
+- One JSON file holds all players, their progress and the language. It is not encrypted and contains the players' names.
+- Export opens the share sheet where files can be shared, and downloads the file elsewhere. Browsers offer the
+  share sheet only over HTTPS or on localhost.
+- Import replaces all progress on the device, after showing when the file was exported and who is in it.
+- Damaged files, other files and files of a newer format version are refused, and a failed save is rolled back.
+  Files with older saves are filled in like older saves on the device.
 
 ## Design rules
 
@@ -101,6 +114,7 @@ the top left; tap it to switch. Progress from before there were players belongs 
 - `src/drawing.ts`, `src/picture-pages.ts`: their SVG, the screen where dots land, and the album
 - `src/main.ts`: title and 20-question mode
 - `src/records.ts`, `src/records-page.ts`: play log and the page for parents
+- `src/backup.ts`, `src/backup-panel.ts`: file format with its checks, and exporting and importing it
 - `src/ranking.ts`, `src/ranking-page.ts`: high scores
 - `src/players-page.ts`: choosing who is playing
 - `src/i18n.ts`: all texts in Japanese and English

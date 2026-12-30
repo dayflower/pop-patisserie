@@ -1,3 +1,4 @@
+import { editBackup } from './backup-panel.ts';
 import { activity, factSpeeds, speedChange, speedPoints, type Point, type Speed } from './records.ts';
 import { factKey } from './game.ts';
 import { playerName, t } from './i18n.ts';
@@ -193,7 +194,8 @@ function drawReport(host: HTMLElement, player: Player): () => void {
   return redraw;
 }
 
-export function showRecords(exit: () => void): void {
+/** `imported` when the progress on this page has just come from a file. */
+export function showRecords(exit: () => void, imported = false): void {
   show(`
     <main class="records">
       <header><button class="back" type="button">${t.back}</button><h1>${t.parents}</h1></header>
@@ -203,6 +205,11 @@ export function showRecords(exit: () => void): void {
         <details><summary>${t.help}</summary><p class="caption">${t.playersHelp}</p><p class="caption">${t.eraseHelp}</p></details>
       </section>
       <div class="report"></div>
+      <section>
+        <h2>${t.backup}</h2>
+        <div class="backup"></div>
+        <details><summary>${t.help}</summary><p class="caption">${t.backupHelp}</p></details>
+      </section>
     </main>`);
   let fitChart = () => {};
   const onResize = () => fitChart();
@@ -212,4 +219,5 @@ export function showRecords(exit: () => void): void {
   editPlayers($('.roster'), (player) => {
     fitChart = drawReport($('.report'), player);
   });
+  editBackup($('.backup'), progressOf, () => showRecords(exit, true), imported);
 }
