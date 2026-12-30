@@ -6,6 +6,7 @@ import {
 } from './game.ts';
 import { lang, t } from './i18n.ts';
 import { playPop } from './pop-mode.ts';
+import { openThumbs, showAlbum } from './picture-pages.ts';
 import { rankResult, showRanking } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { showPlayers } from './players-page.ts';
@@ -49,7 +50,10 @@ function showTitle(): void {
       <div class="actions">
         ${canPay ? modeButton('pop-start', 3, t.pop, `${coin}1`, t.costs(1)) + modeButton('to-suika', 7, t.suika, `${coin}1`, t.costs(1)) : ''}
         ${modeButton(canPay ? 'quiz-start' : 'quiz-start lead', 6, t.quiz, `+${coin}${QUIZ_COINS}`, t.earns(QUIZ_COINS))}
-        <button class="secondary to-ranking" type="button">🏆 ${t.ranking}</button>
+        <div class="extras">
+          <button class="secondary to-album" type="button">${openThumbs()}<span>${t.album}</span></button>
+          <button class="secondary to-ranking" type="button">🏆 ${t.ranking}</button>
+        </div>
       </div>
       <p class="purse">${canPay ? coins(data.coins) : t.needCoins(QUIZ_COINS)}</p>
       <div class="title-foot">
@@ -87,6 +91,7 @@ function showTitle(): void {
     $('.to-suika').onclick = startSuika;
   }
   $('.quiz-start').onclick = play;
+  $('.to-album').onclick = () => showAlbum(showTitle);
   $('.to-ranking').onclick = () => showRanking(showTitle);
   // The games are equals, so Enter starts none of them until one is chosen.
   screen.onKey = (key) => {

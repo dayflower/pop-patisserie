@@ -1,5 +1,6 @@
 import type { Stats } from './game.ts';
 import { isLang, t, type Lang } from './i18n.ts';
+import { emptyAlbum, type Album } from './pictures.ts';
 import { emptyTops, type Tops } from './ranking.ts';
 import type { LogEntry } from './records.ts';
 import type { Level, Stage } from './suika.ts';
@@ -42,13 +43,15 @@ export interface Save {
   /** Latest choice in the merging game. */
   suikaStage: Stage;
   suikaLevel: Level;
+  /** Pictures that fill up with dots. */
+  album: Album;
 }
 
 export const emptySave = (): Save => ({
   muted: false, stats: {}, lastRound: [],
   popTaught: false, popStats: {},
   coins: START_COINS, log: [], tops: emptyTops(),
-  suikaStage: 'mix', suikaLevel: 'easy',
+  suikaStage: 'mix', suikaLevel: 'easy', album: emptyAlbum(),
 });
 
 /** Player 1 keeps the key used before there were several players, so old progress stays theirs. */

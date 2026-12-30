@@ -1,10 +1,14 @@
 import { t } from './i18n.ts';
+import { showPainting } from './picture-pages.ts';
+import { dotsFor, paint, type Play } from './pictures.ts';
 import { rankResult } from './ranking-page.ts';
 import type { Table } from './ranking.ts';
-import { $, coins, countUp, data, front, PARTY, screen, show, sound } from './ui.ts';
+import { $, countUp, data, front, PARTY, screen, show, sound } from './ui.ts';
 
-/** Result of a game that costs a coin. `again` leads to where coins are won when there are none left. */
-export function showCoinResult(table: Table, score: number, best: string, again: () => void, exit: () => void): void {
+/** Result of a game that costs a coin, followed by its dots. `again` leads to where coins are won when there are none left. */
+export function showCoinResult(table: Table, score: number, best: string, play: Play, again: () => void, exit: () => void): void {
+  // Saved together with the score, before any button can be missed.
+  const painting = paint(data.album, dotsFor(play));
   const { record, ranked, heading, goal, podium } = rankResult(table, score);
   show(`
     <main class="result">
@@ -13,10 +17,8 @@ export function showCoinResult(table: Table, score: number, best: string, again:
       ${best ? `<p class="best">${best}</p>` : ''}
       ${goal ? `<p class="best">${goal}</p>` : ''}
       ${podium}
-      <p class="purse">${coins(data.coins)}</p>
       <div class="actions">
-        <button class="primary" type="button">${data.coins > 0 ? t.again : t.earnCoins}</button>
-        <button class="secondary" type="button">${t.exit}</button>
+        <button class="primary" type="button">${t.toDots}</button>
       </div>
     </main>`);
   sound.finish();
@@ -29,10 +31,10 @@ export function showCoinResult(table: Table, score: number, best: string, again:
     stopCount();
     clearTimeout(party);
   };
-  $('.primary').onclick = again;
-  $('.secondary').onclick = exit;
+  const next = () => showPainting(painting, again, exit);
+  $('.primary').onclick = next;
   const openedAt = performance.now();
   screen.onKey = (key) => {
-    if (performance.now() - openedAt > 500 && (key === 'Enter' || key === ' ')) again();
+    if (performance.now() - openedAt > 500 && (key === 'Enter' || key === ' ')) next();
   };
 }

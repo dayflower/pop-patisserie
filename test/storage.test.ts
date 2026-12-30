@@ -66,6 +66,11 @@ test('rankings saved before the merging game gain empty lists for it', () => {
   assert.deepEqual([suikaStage, suikaLevel], ['mix', 'easy']);
 });
 
+test('progress saved before there were pictures starts with an empty album', () => {
+  store.set('pop-patisserie:v1', JSON.stringify({ coins: 9 }));
+  assert.deepEqual(load(1).album, { open: [], done: [] });
+});
+
 test('the language is remembered, and an unknown one is ignored', () => {
   assert.equal(loadLang(), null);
   saveLang('en');

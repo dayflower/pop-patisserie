@@ -25,7 +25,7 @@ both portrait and landscape.
 
 - Node runs the tests by stripping types. Use `.ts` extensions in relative imports, `import type` or
   inline `type` for types, and no enums, namespaces or constructor parameter properties.
-- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts` and `records.ts` free of DOM and storage access, including
+- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `pictures.ts` and `records.ts` free of DOM and storage access, including
   through their imports. Put new rules there, with tests, and leave screens to render them.
 - Randomness in rules goes through an injectable `rng` parameter defaulting to `Math.random`.
 
@@ -48,6 +48,7 @@ both portrait and landscape.
 - Existing saves must keep loading. Give each new `Save` field a default in `emptySave()`; the merge in
   `load()` is shallow, so fields added inside nested objects need their own fallback.
 - Keep `stats` (20 questions) and `popStats` (pop puzzle) separate, because their times are not comparable.
+- `album` refers to pictures by id and only counts their dots: keep the ids in `picture-data.ts` and the order in `scatter()`.
 - Facts are keyed with `factKey()`: 7×8 and 8×7 are the same fact.
 
 ## Language

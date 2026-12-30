@@ -28,6 +28,10 @@ const HINT_FACTOR = 0.5;
 const LAST_MOVES = 5;
 const LONGEST_RECALL = 15000;
 
+/** A biggest pop of this many sweets earns more dots for the pictures. Most games reach the first. */
+const GOOD_BLAST = 12;
+const GREAT_BLAST = 14;
+
 /** `earn` starts the mode where coins are won. */
 export function playPop(exit: () => void, earn: () => void): void {
   if (data.coins <= 0) {
@@ -219,7 +223,7 @@ export function playPop(exit: () => void, earn: () => void): void {
       const mid = toPage({ x: 0.5, y: shape.height / 2 });
       front.burst(mid.x, mid.y, PARTY, 200, Math.max(innerWidth, innerHeight));
     }, 250 + rest.length * 55);
-    later(() => showCoinResult('pop', score, t.popBest(biggest), () => playPop(exit, earn), exit), 1250 + rest.length * 55);
+    later(() => showCoinResult('pop', score, t.popBest(biggest), biggest >= GREAT_BLAST ? 2 : biggest >= GOOD_BLAST ? 1 : 0, () => playPop(exit, earn), exit), 1250 + rest.length * 55);
   };
 
   // ---- Drawing ----

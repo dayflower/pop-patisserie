@@ -22,6 +22,9 @@ const LOOKS: Record<Level, Look[]> = {
 /** Pause between two drops, so that a double tap does not drop two sweets. */
 const DROP_PAUSE = 500;
 const KEY_STEP = 0.04;
+/** Growing a sweet this far earns more dots for the pictures. */
+const GOOD_GRADE = 7;
+const GREAT_GRADE = 8;
 const EQUATION_TIME = 1900;
 /** Seconds between heartbeats when the danger begins and when the pile reaches the line. */
 const CALM_BEAT = 1.1;
@@ -257,7 +260,7 @@ function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => voi
     sound.miss();
     praise(t.jarFull, true);
     later(() => showCoinResult(
-      suikaTable(stage, level), board.score, best < 0 ? '' : t.suikaBest(board.values[best]),
+      suikaTable(stage, level), board.score, best < 0 ? '' : t.suikaBest(board.values[best]), best >= GREAT_GRADE ? 2 : best >= GOOD_GRADE ? 1 : 0,
       () => playSuika(stage, level, exit, earn), exit,
     ), 1500);
   };

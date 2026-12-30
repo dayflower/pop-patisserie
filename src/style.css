@@ -768,3 +768,92 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   .mute, .quit { padding: 0 10px; font-size: 14px; }
   .score { font-size: min(6vh, 8.8vw); }
 }
+
+/* Pictures made of dots */
+.dots { display: block; width: 100%; aspect-ratio: 1; overflow: visible; }
+.dots .grid { stroke: #dcbfa8; stroke-width: .2; stroke-linecap: round; }
+/* A thin edge keeps white dots visible. */
+.dots path[fill], .dots rect { stroke: rgb(74 34 56 / .22); stroke-width: .06; }
+.dots rect { transform-box: fill-box; transform-origin: center; }
+.easel, .shelf div, .album li { background: #fdeee0; }
+
+.painting {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vh, 20px);
+  padding: calc(60px + env(safe-area-inset-top)) 16px 16px;
+}
+.painting h2 { font-size: clamp(26px, min(5vh, 7.6vw), 46px); line-height: 1.1; white-space: nowrap; }
+.easel {
+  width: min(84vw, 42vh);
+  padding: min(3vw, 1.6vh);
+  border: 6px solid var(--paper);
+  border-radius: 26px;
+  box-shadow: 0 8px 0 var(--key-shadow);
+}
+.easel.finished .dots { animation: hooray .55s 3 ease-in-out; transform-origin: bottom; }
+@keyframes hooray {
+  30% { transform: translateY(-7%) scale(.97, 1.05) rotate(-3deg); }
+  70% { transform: translateY(0) scale(1.05, .95) rotate(2deg); }
+}
+/* Two lines from the start, so that nothing moves when the text arrives. */
+.painting .best { min-height: 2.8em; line-height: 1.4; }
+.painting .best b { font-size: 1.25em; line-height: 1; }
+.shelf { display: flex; gap: 14px; min-height: min(20vw, 11vh); }
+.shelf div { width: min(20vw, 11vh); aspect-ratio: 1; padding: 6px; border-radius: 14px; opacity: .65; }
+.shelf .on { opacity: 1; outline: 5px solid var(--berry); transform: scale(1.12); }
+.shelf .new { opacity: 1; animation: place .4s backwards ease-out; }
+.foot { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 2vh, 20px); }
+
+.album {
+  height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: calc(64px + env(safe-area-inset-top)) 16px 24px;
+  text-align: center;
+}
+.album h1 { font-size: clamp(26px, 5vh, 42px); line-height: 1.1; }
+.album h2 { margin: 20px 0 10px; font-size: 18px; }
+.album ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; gap: 10px; }
+.album .done { grid-template-columns: repeat(auto-fill, minmax(min(28vw, 130px), 1fr)); max-width: 960px; margin: 0 auto; }
+.album li { padding: 10px 8px 8px; border-radius: 16px; color: #4a2238; content-visibility: auto; contain-intrinsic-size: auto 150px; }
+.album li span { display: block; margin-top: 6px; font-size: 14px; font-weight: 600; line-height: 1.25; }
+
+/* Buttons for looking around, below the games on the title screen. */
+.extras { display: flex; justify-content: center; gap: 10px; }
+.title .extras button { flex: 0 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 16px; font-size: 17px; }
+.title .extras .dots { width: 32px; flex: none; padding: 2px; border-radius: 6px; background: #fdeee0; }
+
+@media (orientation: landscape) and (max-height: 860px) {
+  .painting {
+    display: grid;
+    grid-template: auto auto auto auto / auto minmax(0, 420px);
+    align-content: center;
+    justify-content: center;
+    justify-items: center;
+    column-gap: 32px;
+  }
+  .easel { grid-area: 1 / 1 / span 4; width: min(44vw, 72vh); align-self: center; }
+  .painting > :not(.easel) { grid-column: 2; }
+}
+@media (max-height: 420px) {
+  .painting { row-gap: 6px; padding: 54px 12px 10px; }
+  .easel { width: min(40vw, 74vh); }
+}
+@media (max-width: 400px), (orientation: landscape) and (max-width: 700px) {
+  .title .extras button { padding: 0 10px; font-size: 14px; }
+  .title .extras .dots { width: 26px; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .painting { gap: 6px; padding-bottom: 12px; }
+  .painting .best { font-size: 15px; }
+  .easel { width: min(80vw, 37vh); }
+  .painting .primary { min-height: 56px; font-size: 21px; }
+  .painting .secondary { min-height: 50px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .easel.finished .dots, .shelf .new { animation: none; }
+}

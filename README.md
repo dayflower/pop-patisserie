@@ -48,6 +48,17 @@ screen shows the top five, either the player's own or those of everyone who play
 The title screen also has a page for parents (long press `おうちの人へ` / `For parents`): recall speed over time from the
 20-question mode, slow facts, recent activity, players, and a reset.
 
+## Pictures
+
+Every finished game that costs a coin adds 16, 20 or 24 dots to a hidden picture, more after a big pop or a big number.
+All dots of one game go into one picture, chosen by chance, and those left over when it is finished are lost. One picture
+is open at first, two after the first finish and three after the second. Finished pictures go into the album
+(`絵の図かん` / `Pictures`) with their names. The first ones are small: the first takes about 7 games, later ones about
+12 each. There are 650, and none repeats before all are finished.
+
+Pictures are 20×20 dots made from Noto Emoji. To add one, make its line for `src/picture-data.ts` with
+`scripts/emoji-dots.mjs`; the comment at its top says how. The licenses are in `public/licenses.txt`.
+
 ## Languages
 
 The game is in Japanese and English. It starts in the browser's language (English if that is neither) and the button
@@ -55,7 +66,7 @@ at the bottom of the title screen switches. The choice is kept per device, for a
 
 ## Players
 
-Siblings can share a device: each player has their own progress, rankings and coins. Add, rename
+Siblings can share a device: each player has their own progress, rankings, coins and pictures. Add, rename
 and remove players on the page for parents. With two or more, the title screen shows who is playing at
 the top left; tap it to switch. Progress from before there were players belongs to the first one.
 
@@ -73,6 +84,7 @@ the top left; tap it to switch. Progress from before there were players belongs 
 - Scores only go up. The result screen compares them only with the player's own; other players' scores appear
   only when the player opens the ranking page and asks for everyone's.
 - Surprises (golden questions) stay inside a round. No daily streaks, no loss for stopping.
+- Every finished game brings a picture closer, however it went. Its shape stays hidden until the dots reveal it.
 - 20-question rounds have a fixed number of questions, so a slow round still finishes.
 
 ## Code
@@ -82,6 +94,8 @@ the top left; tap it to switch. Progress from before there were players belongs 
 - `src/pop.ts`, `src/pop-mode.ts`: rules and screen of the pop puzzle
 - `src/suika.ts`, `src/suika-mode.ts`: rules (with physics of its own) and screens of sweet merge
 - `src/jar.ts`, `src/coin-result.ts`: jar and result screen shared by the two games that cost a coin
+- `src/pictures.ts`, `src/picture-data.ts`: rules and data of the dot pictures
+- `src/drawing.ts`, `src/picture-pages.ts`: their SVG, the screen where dots land, and the album
 - `src/main.ts`: title and 20-question mode
 - `src/records.ts`, `src/records-page.ts`: play log and the page for parents
 - `src/ranking.ts`, `src/ranking-page.ts`: high scores
