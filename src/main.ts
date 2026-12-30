@@ -32,8 +32,8 @@ const startPop = () => playPop(showTitle, play);
 const startSuika = () => showSuika(showTitle, play);
 
 /** One game on the title screen, with the coins it takes or gives. */
-const modeButton = (cls: string, sweet: number, label: string, tag: string, tagLabel: string): string => `
-  <button class="mode ${cls}" type="button">
+const modeButton = (cls: string, sweet: number, label: string, tag: string, tagLabel: string, enabled = true): string => `
+  <button class="mode ${cls}" type="button"${enabled ? '' : ' disabled'}>
     <img src="${SWEETS[sweet].src}" alt=""><span>${label}</span>
     <b role="img" aria-label="${tagLabel}">${tag}</b>
   </button>`;
@@ -75,7 +75,8 @@ function showTitle(): void {
       </div>
       <h1>Pop Pâtisserie</h1>
       <div class="actions">
-        ${canPay ? modeButton('pop-start', 3, t.pop, `${coin}1`, t.costs(1)) + modeButton('to-suika', 7, t.suika, `${coin}1`, t.costs(1)) : ''}
+        ${modeButton('pop-start', 3, t.pop, `${coin}1`, t.costs(1), canPay)}
+        ${modeButton('to-suika', 7, t.suika, `${coin}1`, t.costs(1), canPay)}
         ${modeButton(canPay ? 'quiz-start' : 'quiz-start lead', 6, t.quiz, `+${coin}${QUIZ_COINS}`, t.earns(QUIZ_COINS))}
         <div class="extras">
           <button class="secondary to-album" type="button">${openThumbs()}<span>${t.album}</span></button>
@@ -122,16 +123,14 @@ function showTitle(): void {
     toggleLang();
     showTitle();
   };
-  if (canPay) {
-    $('.pop-start').onclick = startPop;
-    $('.to-suika').onclick = startSuika;
-  }
+  $('.pop-start').onclick = startPop;
+  $('.to-suika').onclick = startSuika;
   $('.quiz-start').onclick = play;
   $('.to-album').onclick = () => showAlbum(showTitle);
   $('.to-ranking').onclick = () => showRanking(showTitle);
   // The games are equals, so Enter starts none of them until one is chosen.
   screen.onKey = (key) => {
-    const buttons = [...app.querySelectorAll<HTMLButtonElement>('.title .actions button')];
+    const buttons = [...app.querySelectorAll<HTMLButtonElement>('.title .actions button:enabled')];
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (key === 'ArrowDown') buttons[(at + 1) % buttons.length].focus();
     else if (key === 'ArrowUp') buttons[at > 0 ? at - 1 : buttons.length - 1].focus();

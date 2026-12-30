@@ -40,7 +40,7 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
   number of mistakes, plus one for a personal best. New players start with three coins.
 
 The title screen stacks the three modes, each with the coins it costs or earns. The two that cost a coin have equal
-weight; without a coin only 20 questions is offered. The up and down arrow keys choose, and Enter starts.
+weight; without a coin they stay in place but cannot be pressed, and only 20 questions can be played. The up and down arrow keys choose, and Enter starts.
 Every few seconds one of the sweets at the top jiggles, or all of them in a wave, unless the device asks for reduced motion.
 Its stripes take one of six colours, a different one each time the page is loaded or a game is finished. All other screens are mint.
 

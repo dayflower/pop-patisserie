@@ -113,6 +113,9 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
 .pop-start, .to-suika, .mode.lead { color: #fff; box-shadow: 0 7px 0 var(--mode-deep); }
 .pop-start, .mode.lead { --mode-deep: var(--berry-deep); background: var(--berry); }
 .to-suika { --mode-deep: #55298a; background: #7c45bd; }
+/* Flat and dashed as well as pale, so that colour is not the only sign that it cannot be pressed. */
+.mode:disabled { transform: none; border: 2px dashed rgb(74 34 56 / .4); background: rgb(255 253 248 / .45); box-shadow: none; color: rgb(74 34 56 / .7); cursor: default; }
+.mode:disabled :is(img, .coin) { filter: grayscale(1); opacity: .55; }
 
 /* Play */
 .play {
