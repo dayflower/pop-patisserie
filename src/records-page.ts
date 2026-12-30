@@ -92,7 +92,7 @@ function editPlayers(host: HTMLElement, view: (player: Player) => void): void {
     host.innerHTML = `
       <ul>${roster.players.map((p) => `<li${several && p.id === viewed ? ' class="viewed"' : ''}>
         ${several ? `<input type="radio" name="viewed" aria-label="${t.recordsOf(escapeHtml(playerName(p)))}"${p.id === viewed ? ' checked' : ''}>` : ''}
-        <button class="icon" type="button" aria-label="${t.changeIcon(escapeHtml(playerName(p)))}"><img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""></button>
+        <button class="portrait" type="button" aria-label="${t.changeIcon(escapeHtml(playerName(p)))}"><img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""></button>
         <input type="text" value="${escapeHtml(playerName(p))}" maxlength="${NAME_LENGTH}" aria-label="${t.name}" autocomplete="off">
         <span class="erasers">
           ${several ? `<button class="remove" type="button" aria-label="${t.removePlayer(escapeHtml(playerName(p)))}">${t.remove}</button>` : ''}
@@ -116,7 +116,7 @@ function editPlayers(host: HTMLElement, view: (player: Player) => void): void {
         saveRoster(roster);
         if (player.id === viewed) showViewed();
       };
-      row.querySelector<HTMLButtonElement>('.icon')!.onclick = () => {
+      row.querySelector<HTMLButtonElement>('.portrait')!.onclick = () => {
         player.icon = (player.icon + 1) % SWEETS.length;
         row.querySelector('img')!.src = SWEETS[player.icon].src;
         input.onchange!(new Event('change'));

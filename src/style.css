@@ -703,7 +703,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .roster li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 -8px 4px; padding: 6px 8px; border-radius: 16px; }
 .roster .viewed { background: #fff0c4; }
 .roster li p, .roster [role=status] { flex-basis: 100%; }
-.roster .icon { padding: 2px 10px !important; }
+.roster .portrait { padding: 2px 10px !important; }
 /* On phones the buttons take a line of their own below the name. */
 .roster .erasers { display: flex; gap: 8px; margin-left: auto; }
 .roster [type=radio] { flex: none; width: 28px; height: 44px; margin: 0; accent-color: var(--berry); cursor: pointer; }
