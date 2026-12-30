@@ -1,4 +1,3 @@
-import '@fontsource-variable/fredoka';
 import './style.css';
 import { calmMotion } from './fx.ts';
 import {

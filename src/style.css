@@ -6,7 +6,7 @@
   --berry: #d92b57;
   --berry-deep: #a3173d;
   --key-shadow: #8fbf9f;
-  font-family: 'Fredoka Variable', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  font-family: 'Fredoka', 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; }
