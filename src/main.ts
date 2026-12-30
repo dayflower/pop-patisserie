@@ -4,7 +4,7 @@ import {
   answerOf, boomPoints, choicesFor, createRound, factKey, FEVER_COMBO, GARLAND_LENGTH, holeChoicesFor, lightsFor, multiplier, nextCombo, personalPace,
   pointsFor, reactionTime, recordAnswer, scheduleRetry, skyAfter, tierFor, type Question, type Tier,
 } from './game.ts';
-import { lang, t } from './i18n.ts';
+import { lang, playerName, t } from './i18n.ts';
 import { playPop } from './pop-mode.ts';
 import { openThumbs, showAlbum } from './picture-pages.ts';
 import { rankResult, showRanking } from './ranking-page.ts';
@@ -14,7 +14,7 @@ import { showRecords } from './records-page.ts';
 import { showSuika } from './suika-mode.ts';
 import { SWEETS } from './sweets.ts';
 import { Town } from './town.ts';
-import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, PARTY, playerLabel, roster, save, screen, show, sound, TAP_GUARD, toggleLang } from './ui.ts';
+import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, PARTY, playerLabel, roster, save, screen, show, sound, SWAP_ICON, TAP_GUARD, toggleLang } from './ui.ts';
 
 /** Coins for finishing a round, however many answers were wrong. */
 const QUIZ_COINS = 3;
@@ -87,7 +87,7 @@ function showTitle(): void {
         <button class="parents" type="button">${t.parentsHold}</button>
         <button class="lang" type="button" lang="${lang === 'ja' ? 'en' : 'ja'}">${t.switchTo}</button>
       </div>
-      ${roster.players.length > 1 ? `<button class="player" type="button">${playerLabel(currentPlayer())}<b>${t.changePlayer}</b></button>` : ''}
+      ${roster.players.length > 1 ? `<button class="player" type="button" title="${t.changePlayer}">${playerLabel(currentPlayer())}${SWAP_ICON}</button>` : ''}
     </main>`);
   // A long press keeps children from landing on a page about their speed by accident.
   let hold = 0;
@@ -112,7 +112,11 @@ function showTitle(): void {
     clearTimeout(hold);
     stopJiggling();
   };
-  if (roster.players.length > 1) $('.player').onclick = () => showPlayers(showTitle);
+  if (roster.players.length > 1) {
+    const player = $('.player');
+    player.setAttribute('aria-label', `${playerName(currentPlayer())} ${t.changePlayer}`);
+    player.onclick = () => showPlayers(showTitle);
+  }
   $('.lang').onclick = () => {
     toggleLang();
     showTitle();

@@ -54,6 +54,13 @@ addEventListener('keydown', (e) => {
   screen.onKey(e.key.normalize('NFKC'));
 });
 
+/** Line icon in the colour of the text. The button around it carries the label. */
+const icon = (body: string): string => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+const SPEAKER = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>';
+const SPEAKER_ON = `${SPEAKER}<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/>`;
+const SPEAKER_OFF = `${SPEAKER}<path d="M16 9.5l5 5M21 9.5l-5 5"/>`;
+export const SWAP_ICON = icon('<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>');
+
 export function show(html: string): void {
   screen.leave();
   screen.leave = () => {};
@@ -64,8 +71,9 @@ export function show(html: string): void {
   app.innerHTML = `${html}<button class="mute" type="button"></button>`;
   const mute = $<HTMLButtonElement>('.mute');
   const label = () => {
-    mute.textContent = t.sound(!sound.muted);
-    mute.setAttribute('aria-pressed', String(!sound.muted));
+    mute.innerHTML = icon(sound.muted ? SPEAKER_OFF : SPEAKER_ON);
+    mute.title = t.sound(!sound.muted);
+    mute.setAttribute('aria-label', mute.title);
   };
   label();
   mute.onclick = () => {

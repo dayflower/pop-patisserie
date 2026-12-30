@@ -53,7 +53,8 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
   background: var(--paper);
   font-size: 15px;
 }
-.mute { right: 12px; }
+.mute { right: 12px; display: grid; place-items: center; width: 44px; padding: 0; }
+.icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .quit { left: 12px; }
 
 .primary, .secondary {
@@ -651,9 +652,9 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100% - 130px);
+  max-width: calc(100% - 80px);
   min-height: 44px;
-  padding: 0 16px 0 8px;
+  padding: 0 12px 0 8px;
   border-radius: 22px;
   background: var(--paper);
   font-size: 17px;
@@ -661,7 +662,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 }
 .player img { width: 36px; height: 36px; }
 .player span, .players .cards span, .whose span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player b { flex: none; font-size: 13px; font-weight: 500; color: #6f5563; }
+.player .icon { width: 20px; height: 20px; color: #6f5563; }
 .players {
   height: 100%;
   overflow-y: auto;
@@ -770,7 +771,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 
 /* Room for a long score beside "Sound OFF" on phones. */
 @media (max-width: 430px) {
-  .mute, .quit { padding: 0 10px; font-size: 14px; }
+  .quit { padding: 0 10px; font-size: 14px; }
   .score { font-size: min(6vh, 8.8vw); }
 }
 
