@@ -28,6 +28,9 @@ both portrait and landscape.
 - Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `pictures.ts` and `records.ts` free of DOM and storage access, including
   through their imports. Put new rules there, with tests, and leave screens to render them.
 - Randomness in rules goes through an injectable `rng` parameter defaulting to `Math.random`.
+- The game must work offline: load nothing from other sites. The build puts every file into the cache of the service
+  worker, which only exists in the production build (`npm run build`, then `npm run preview`).
+- Refer to files with relative paths, since the game may be served below a path.
 
 ## Screens
 
@@ -37,7 +40,8 @@ both portrait and landscape.
 - Support touch, mouse and keyboard in the game modes.
 - Respect `calmMotion` (`prefers-reduced-motion`) for shaking and similar effects.
 - Never make colour the only cue.
-- Draw artwork as inline SVG and synthesize sound in `audio.ts`; there are no image or audio files.
+- Draw artwork as inline SVG and synthesize sound in `audio.ts`; there are no image or audio files,
+  except the app icons in `public/`, which `scripts/icons.mjs` draws.
 
 ## Saved data
 

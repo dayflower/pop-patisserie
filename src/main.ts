@@ -12,6 +12,7 @@ import { openThumbs, showAlbum } from './picture-pages.ts';
 import { rankResult, showRanking } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { showPlayers } from './players-page.ts';
+import { installOffline } from './pwa.ts';
 import { showRecords } from './records-page.ts';
 import { showSuika } from './suika-mode.ts';
 import { SUIKA_COST } from './suika.ts';
@@ -501,3 +502,4 @@ function showResult(town: Town, bestCombo: number, score: number): void {
 }
 
 showTitle();
+installOffline();
