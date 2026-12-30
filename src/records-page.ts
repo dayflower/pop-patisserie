@@ -1,9 +1,9 @@
 import { activity, factSpeeds, speedChange, speedPoints, type Point, type Speed } from './records.ts';
 import { factKey } from './game.ts';
 import { playerName, t } from './i18n.ts';
-import { addPlayer, emptySave, NAME_LENGTH, removePlayer, saveRoster } from './storage.ts';
+import { addPlayer, emptySave, load, NAME_LENGTH, removePlayer, save as store, saveRoster, type Player, type Save } from './storage.ts';
 import { SWEETS } from './sweets.ts';
-import { $, app, currentPlayer, data, escapeHtml, playerLabel, roster, save, screen, show, switchPlayer } from './ui.ts';
+import { $, data, escapeHtml, roster, save, screen, show, switchPlayer } from './ui.ts';
 
 const SHOWN_ROUNDS = 30;
 const seconds = (ms: number) => (ms / 1000).toFixed(1);
@@ -77,64 +77,95 @@ function grid(speeds: Record<string, Speed>): string {
   </table>`;
 }
 
-/** Add, rename and remove players. `reload` redraws the page when the current player is gone. */
-function editPlayers(host: HTMLElement, reload: () => void): void {
-  const draw = () => {
+/** Progress of any player. The current one's is kept in memory, so that nothing overwrites it. */
+const progressOf = (id: number): Save => (id === roster.current ? data : load(id));
+
+/** Choose whose records to see, and add, rename, reset and remove players. `view` shows the records of a player. */
+function editPlayers(host: HTMLElement, view: (player: Player) => void): void {
+  /** Only looked at here: who is playing stays the same. */
+  let viewed = roster.current;
+  const showViewed = () => view(roster.players.find((p) => p.id === viewed)!);
+  /** `erased` is the player whose records have just been erased. */
+  const draw = (erased?: number) => {
+    const several = roster.players.length > 1;
     host.innerHTML = `
-      <ul>${roster.players.map((p) => `<li>
+      <ul>${roster.players.map((p) => `<li${several && p.id === viewed ? ' class="viewed"' : ''}>
+        ${several ? `<input type="radio" name="viewed" aria-label="${t.recordsOf(escapeHtml(playerName(p)))}"${p.id === viewed ? ' checked' : ''}>` : ''}
         <button class="icon" type="button" aria-label="${t.changeIcon(escapeHtml(playerName(p)))}"><img src="${SWEETS[p.icon % SWEETS.length].src}" alt=""></button>
         <input type="text" value="${escapeHtml(playerName(p))}" maxlength="${NAME_LENGTH}" aria-label="${t.name}" autocomplete="off">
-        ${roster.players.length > 1 ? `<button class="remove" type="button" aria-label="${t.removePlayer(escapeHtml(playerName(p)))}">${t.remove}</button>` : ''}
+        <span class="erasers">
+          ${several ? `<button class="remove" type="button" aria-label="${t.removePlayer(escapeHtml(playerName(p)))}">${t.remove}</button>` : ''}
+          <button class="reset" type="button" aria-label="${t.eraseOf(escapeHtml(playerName(p)))}">${t.erase}</button>
+        </span>
+        ${p.id === erased ? `<strong role="status">${t.erased}</strong>` : ''}
       </li>`).join('')}</ul>
       <button class="add" type="button">${t.addPlayer}</button>`;
     host.querySelectorAll('li').forEach((row, i) => {
       const player = roster.players[i];
-      const input = row.querySelector('input')!;
+      const radio = row.querySelector<HTMLInputElement>('[type=radio]');
+      if (radio) radio.onchange = () => {
+        viewed = player.id;
+        host.querySelectorAll('li').forEach((el) => el.classList.toggle('viewed', el === row));
+        showViewed();
+      };
+      const input = row.querySelector<HTMLInputElement>('[type=text]')!;
       input.onchange = () => {
         player.name = input.value.trim() || player.name;
         input.value = playerName(player);
         saveRoster(roster);
-        app.querySelectorAll('.whose').forEach((el) => { el.innerHTML = playerLabel(currentPlayer()); });
+        if (player.id === viewed) showViewed();
       };
       row.querySelector<HTMLButtonElement>('.icon')!.onclick = () => {
         player.icon = (player.icon + 1) % SWEETS.length;
         row.querySelector('img')!.src = SWEETS[player.icon].src;
         input.onchange!(new Event('change'));
       };
-      const remove = row.querySelector<HTMLButtonElement>('.remove');
-      if (remove) remove.onclick = () => {
-        row.innerHTML = `<p><strong>${t.removeWarning(escapeHtml(playerName(player)))}</strong></p>
-          <button class="do-erase" type="button">${t.remove}</button> <button class="keep" type="button">${t.quit}</button>`;
-        row.querySelector<HTMLButtonElement>('.keep')!.onclick = draw;
-        row.querySelector<HTMLButtonElement>('.do-erase')!.onclick = () => {
-          const wasCurrent = player.id === roster.current;
-          removePlayer(roster, player.id);
-          if (wasCurrent) {
-            switchPlayer(roster.current);
-            reload();
-          } else draw();
-        };
+      const confirm = (warning: string, label: string, act: () => void) => {
+        row.innerHTML = `<p><strong>${warning}</strong></p>
+          <button class="do-erase" type="button">${label}</button> <button class="keep" type="button">${t.quit}</button>`;
+        row.querySelector<HTMLButtonElement>('.do-erase')!.onclick = act;
+        row.querySelector<HTMLButtonElement>('.keep')!.onclick = () => draw();
       };
+      row.querySelector<HTMLButtonElement>('.reset')!.onclick = () => confirm(t.eraseWarning(escapeHtml(playerName(player))), t.erase, () => {
+        if (player.id === roster.current) {
+          Object.assign(data, emptySave(), { muted: data.muted });
+          save();
+        } else store(player.id, emptySave());
+        draw(player.id);
+        if (player.id === viewed) showViewed();
+      });
+      const remove = row.querySelector<HTMLButtonElement>('.remove');
+      if (remove) remove.onclick = () => confirm(t.removeWarning(escapeHtml(playerName(player))), t.remove, () => {
+        const wasCurrent = player.id === roster.current;
+        removePlayer(roster, player.id);
+        if (wasCurrent) switchPlayer(roster.current);
+        if (player.id === viewed) {
+          viewed = roster.current;
+          showViewed();
+        }
+        draw();
+      });
     });
     host.querySelector<HTMLButtonElement>('.add')!.onclick = () => {
       addPlayer(roster, SWEETS.length);
       draw();
-      host.querySelector<HTMLInputElement>('li:last-child input')!.select();
+      host.querySelector<HTMLInputElement>('li:last-child [type=text]')!.select();
     };
   };
   draw();
+  showViewed();
 }
 
-export function showRecords(exit: () => void): void {
-  const all = speedPoints(data.log);
+/** Fill `host` with the records of one player. Returns a function that fits the chart to a new width. */
+function drawReport(host: HTMLElement, player: Player): () => void {
+  const { log, stats, popStats } = progressOf(player.id);
+  const all = speedPoints(log);
   const points = all.slice(-SHOWN_ROUNDS);
-  const speeds = factSpeeds(data.stats, data.popStats);
+  const speeds = factSpeeds(stats, popStats);
   const slow = Object.keys(speeds).filter((k) => speeds[k] === 'slow').map((k) => k.replace('x', '×'));
-  const recent = activity(data.log);
-  show(`
-    <main class="records">
-      <header><button class="back" type="button">${t.back}</button><h1>${t.parents}</h1></header>
-      <p class="whose">${playerLabel(currentPlayer())}</p>
+  const recent = activity(log);
+  host.innerHTML = `
+      <h2 class="whose"><img src="${SWEETS[player.icon % SWEETS.length].src}" alt=""><span>${t.recordsOf(escapeHtml(playerName(player)))}</span></h2>
       <section>
         <h2>${t.recallSpeed}</h2>
         ${headline(all)}
@@ -153,37 +184,32 @@ export function showRecords(exit: () => void): void {
       <section>
         <h2>${t.twoWeeks}</h2>
         <dl><div><dt>${t.daysPlayed}</dt><dd>${t.days(recent.days)}</dd></div><div><dt>${t.gamesPlayed}</dt><dd>${t.games(recent.games)}</dd></div><div><dt>${t.correctAnswers}</dt><dd>${t.answers(recent.answers.toLocaleString())}</dd></div></dl>
-      </section>
+      </section>`;
+  const chart = host.querySelector<HTMLElement>('.chart');
+  const redraw = () => {
+    if (chart) drawChart(chart, points);
+  };
+  redraw();
+  return redraw;
+}
+
+export function showRecords(exit: () => void): void {
+  show(`
+    <main class="records">
+      <header><button class="back" type="button">${t.back}</button><h1>${t.parents}</h1></header>
       <section>
         <h2>${t.players}</h2>
-        <p>${t.playersHelp}</p>
         <div class="roster"></div>
+        <details><summary>${t.help}</summary><p class="caption">${t.playersHelp}</p><p class="caption">${t.eraseHelp}</p></details>
       </section>
-      <section>
-        <h2>${t.erase}</h2>
-        <p>${t.eraseHelp}</p>
-        <div class="erase"><button class="ask-erase" type="button">${t.erase}</button></div>
-      </section>
+      <div class="report"></div>
     </main>`);
-  const chart = app.querySelector<HTMLElement>('.chart');
-  const redraw = () => chart && drawChart(chart, points);
-  redraw();
-  addEventListener('resize', redraw);
-  screen.leave = () => removeEventListener('resize', redraw);
+  let fitChart = () => {};
+  const onResize = () => fitChart();
+  addEventListener('resize', onResize);
+  screen.leave = () => removeEventListener('resize', onResize);
   $('.back').onclick = exit;
-  editPlayers($('.roster'), () => showRecords(exit));
-  const askErase = () => {
-    $('.erase').innerHTML = `<p><strong>${t.eraseWarning}</strong></p>
-      <button class="do-erase" type="button">${t.eraseAll}</button> <button class="keep" type="button">${t.quit}</button>`;
-    $('.erase .do-erase').onclick = () => {
-      Object.assign(data, emptySave(), { muted: data.muted });
-      save();
-      showRecords(exit);
-    };
-    $('.erase .keep').onclick = () => {
-      $('.erase').innerHTML = `<button class="ask-erase" type="button">${t.erase}</button>`;
-      $('.ask-erase').onclick = askErase;
-    };
-  };
-  $('.ask-erase').onclick = askErase;
+  editPlayers($('.roster'), (player) => {
+    fitChart = drawReport($('.report'), player);
+  });
 }

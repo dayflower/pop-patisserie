@@ -45,8 +45,9 @@ weight; without a coin only 20 questions is offered. The up and down arrow keys 
 Every mode has a ranking, and sweet merge has one for each stage and level. The result screen shows the player's own top three; the ranking page on the title
 screen shows the top five, either the player's own or those of everyone who plays on this device.
 
-The title screen also has a page for parents (long press `おうちの人へ` / `For parents`): recall speed over time from the
-20-question mode, slow facts, recent activity, players, and a reset.
+The title screen also has a page for parents (long press `おうちの人へ` / `For parents`). It starts with the players, each
+of whom can be renamed, reset or removed. Choosing one shows their records below, without changing who is playing:
+recall speed over time from the 20-question mode, slow facts and recent activity.
 
 ## Pictures
 
