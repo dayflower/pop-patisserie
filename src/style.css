@@ -829,7 +829,8 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .album li span { display: block; margin-top: 6px; font-size: 14px; font-weight: 600; line-height: 1.25; }
 
 /* Buttons for looking around, below the games on the title screen. */
-.extras { display: flex; justify-content: center; gap: 10px; }
+/* The margin sets them apart from the games, whose shadows take up part of the gap. */
+.extras { display: flex; justify-content: center; gap: 10px; margin-top: clamp(6px, 2vh, 16px); }
 .title .extras button { flex: 0 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 16px; font-size: 17px; }
 .title .extras .dots { width: 32px; flex: none; padding: 2px; border-radius: 6px; background: #fdeee0; }
 
