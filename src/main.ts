@@ -1,3 +1,4 @@
+import './fonts.css';
 import './style.css';
 import { calmMotion } from './fx.ts';
 import {

@@ -59,6 +59,7 @@ both portrait and landscape.
   (`GREAT!`) may be the same in both.
 - Put every text in `i18n.ts`, in both languages, and read it as `t.key` while rendering. Do not copy `t` into
   module-level constants: they would miss a language switch.
+- New characters may be missing from the bundled fonts. When `test/fonts.test.ts` says so, run `node scripts/fonts.mjs`.
 - Check that both languages fit on a narrow phone, since their lengths differ.
 - Code comments and documentation are in English. Comments explain why, not what.
 
