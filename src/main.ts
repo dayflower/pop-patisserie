@@ -31,7 +31,16 @@ const SHELLS = [['#ffcc4d', '#ffffff', '#ff7fa6'], ['#ff7fa6', '#fff3b0', '#ffff
 const startPop = () => playPop(showTitle, play);
 const startSuika = () => showSuika(showTitle, play);
 
+/** One game on the title screen, with the coins it takes or gives. */
+const modeButton = (cls: string, sweet: number, label: string, tag: string, tagLabel: string): string => `
+  <button class="mode ${cls}" type="button">
+    <img src="${SWEETS[sweet].src}" alt=""><span>${label}</span>
+    <b role="img" aria-label="${tagLabel}">${tag}</b>
+  </button>`;
+
 function showTitle(): void {
+  const coin = '<i class="coin"></i>';
+  const canPay = data.coins > 0;
   show(`
     <main class="title">
       <div class="title-sweets">
@@ -39,12 +48,11 @@ function showTitle(): void {
       </div>
       <h1>Pop Pâtisserie</h1>
       <div class="actions">
-        ${data.coins > 0
-          ? `<button class="primary" type="button">${t.pop}</button><button class="secondary to-suika" type="button">${t.suika}</button><button class="secondary quiz-start" type="button">${t.quiz}</button>`
-          : `<button class="primary quiz-start" type="button">${t.quiz}</button>`}
+        ${canPay ? modeButton('pop-start', 3, t.pop, `${coin}1`, t.costs(1)) + modeButton('to-suika', 7, t.suika, `${coin}1`, t.costs(1)) : ''}
+        ${modeButton(canPay ? 'quiz-start' : 'quiz-start lead', 6, t.quiz, `+${coin}${QUIZ_COINS}`, t.earns(QUIZ_COINS))}
         <button class="secondary to-ranking" type="button">🏆 ${t.ranking}</button>
       </div>
-      <p class="purse">${data.coins > 0 ? coins(data.coins) : t.needCoins(QUIZ_COINS)}</p>
+      <p class="purse">${canPay ? coins(data.coins) : t.needCoins(QUIZ_COINS)}</p>
       <div class="title-foot">
         <button class="parents" type="button">${t.parentsHold}</button>
         <button class="lang" type="button" lang="${lang === 'ja' ? 'en' : 'ja'}">${t.switchTo}</button>
@@ -75,12 +83,18 @@ function showTitle(): void {
     toggleLang();
     showTitle();
   };
-  $('.primary').onclick = startPop;
-  if (data.coins > 0) $('.to-suika').onclick = startSuika;
+  if (canPay) {
+    $('.pop-start').onclick = startPop;
+    $('.to-suika').onclick = startSuika;
+  }
   $('.quiz-start').onclick = play;
   $('.to-ranking').onclick = () => showRanking(showTitle);
+  // The games are equals, so Enter starts none of them until one is chosen.
   screen.onKey = (key) => {
-    if (key === 'Enter' || key === ' ') startPop();
+    const buttons = [...app.querySelectorAll<HTMLButtonElement>('.title .actions button')];
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (key === 'ArrowDown') buttons[(at + 1) % buttons.length].focus();
+    else if (key === 'ArrowUp') buttons[at > 0 ? at - 1 : buttons.length - 1].focus();
   };
 }
 

@@ -39,6 +39,9 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
   on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
+The title screen stacks the three modes, each with the coins it costs or earns. The two that cost a coin have equal
+weight; without a coin only 20 questions is offered. The up and down arrow keys choose, and Enter starts.
+
 Every mode has a ranking, and sweet merge has one for each stage and level. The result screen shows the player's own top three; the ranking page on the title
 screen shows the top five, either the player's own or those of everyone who plays on this device.
 

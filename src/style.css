@@ -82,6 +82,29 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
 .title-sweets { display: flex; align-items: flex-end; }
 .title-sweets img { width: min(16vw, 18vh, 150px); }
 .title-sweets img:nth-child(3) { width: min(22vw, 25vh, 210px); }
+.title .actions { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 16px; width: min(100%, 420px); }
+.title .to-ranking { align-self: center; min-height: 48px; font-size: 18px; }
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 0 20px 0 14px;
+  border-radius: 34px;
+  background: var(--paper);
+  box-shadow: 0 7px 0 var(--key-shadow);
+  font-size: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mode:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--mode-deep, var(--key-shadow)); }
+.mode img { width: 46px; height: 46px; }
+.mode span { flex: 1; text-align: left; }
+.mode b { font-size: .85em; font-weight: 600; }
+.mode b .coin { margin-left: .1em; }
+.pop-start, .to-suika, .mode.lead { color: #fff; box-shadow: 0 7px 0 var(--mode-deep); }
+.pop-start, .mode.lead { --mode-deep: var(--berry-deep); background: var(--berry); }
+.to-suika { --mode-deep: #55298a; background: #7c45bd; }
 
 /* Play */
 .play {
@@ -686,20 +709,58 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 
 @media (max-height: 420px) {
   .title { gap: 8px; padding: 8px; }
-  .title h1 { font-size: 40px; }
-  .title .primary, .title .secondary { min-height: 52px; font-size: 18px; padding: 0 20px; }
 }
 
 @media (orientation: portrait) and (max-height: 760px) {
   .title { gap: 10px; }
-  .title .actions { gap: 12px 10px; }
-  .title .primary { min-height: 58px; font-size: 22px; }
-  .title .secondary { min-height: 50px; padding: 0 16px; font-size: 17px; }
+  .title .actions { gap: 14px; }
+  .mode { min-height: 58px; }
   .result { gap: 8px; padding: 56px 12px 12px; }
   .showcase { --cell: min(14vw, 7vh); }
   .result .actions { gap: 12px 10px; }
   .result .primary { min-height: 58px; font-size: 22px; }
   .result .secondary { min-height: 50px; font-size: 18px; }
+}
+
+/* Too low for one column: the name goes beside the games. */
+@media (orientation: landscape) and (max-height: 860px) {
+  .title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: clamp(8px, 3vh, 24px) 24px;
+  }
+  .title > * { grid-column: 1; }
+  .title .actions { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .title h1 { font-size: min(6vw, 72px); }
+  .title-sweets img { width: min(8vw, 18vh); }
+  .title-sweets img:nth-child(3) { width: min(11vw, 25vh); }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .title .actions { gap: 12px; }
+  .title .mode { min-height: 50px; font-size: 20px; }
+  .title .mode img { width: 38px; height: 38px; }
+  .title .to-ranking { min-height: 44px; font-size: 16px; }
+  .title .purse { font-size: 18px; }
+}
+@media (max-width: 400px) {
+  .mode { gap: 8px; padding: 0 14px 0 10px; font-size: 20px; }
+  .mode img { width: 40px; height: 40px; }
+}
+@media (max-width: 350px), (orientation: landscape) and (max-width: 600px) {
+  .title .mode { gap: 6px; padding: 0 12px 0 8px; font-size: 16px; }
+  .title .mode img { width: 32px; height: 32px; }
+}
+/* Keep clear of the buttons in the top corners. */
+@media (orientation: portrait) and (max-height: 600px), (orientation: landscape) and (max-height: 380px) {
+  .title { padding-top: 58px; }
+  .title-sweets img { width: 9vh; }
+  .title-sweets img:nth-child(3) { width: 11vh; }
+  .title .actions { gap: 12px; }
+  .title .mode { min-height: 48px; }
+  .title .to-ranking { min-height: 44px; }
+  .title .purse { font-size: 16px; }
 }
 
 /* Room for a long score beside "Sound OFF" on phones. */
