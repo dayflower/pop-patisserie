@@ -6,7 +6,8 @@ import { Jar } from './jar.ts';
 import { STEP } from './physics.ts';
 import { logGame } from './records.ts';
 import {
-  GRADES, headroom, LEVELS, lookOf, radiusOf, STAGE_KEYS, STAGES, SuikaBoard, suikaTable, TALL_JAR, WARN_AFTER, WIDE_JAR,
+  GRADES, headroom, LEVELS, lookOf, radiusOf, STAGE_KEYS, STAGES, SUIKA_COST, SuikaBoard, suikaTable, TALL_JAR, WARN_AFTER,
+  WIDE_JAR,
   type Level, type Merge, type Piece, type Stage,
 } from './suika.ts';
 import { SWEETS, type Sweet } from './sweets.ts';
@@ -67,7 +68,7 @@ export function showSuika(exit: () => void, earn: () => void): void {
       <p class="level-help" aria-live="polite"></p>
       <div class="preview"></div>
       <button class="primary" type="button">${t.start}</button>
-      <p class="purse">${coins(data.coins)}<small>${t.startCost}</small></p>
+      <p class="purse">${coins(data.coins)}<small>${t.startCost(SUIKA_COST)}</small></p>
     </main>`);
   const tabs = app.querySelectorAll<HTMLButtonElement>('[data-tab]');
   const render = () => {
@@ -97,7 +98,7 @@ export function showSuika(exit: () => void, earn: () => void): void {
 }
 
 function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => void): void {
-  if (data.coins <= 0) {
+  if (data.coins < SUIKA_COST) {
     earn();
     return;
   }
@@ -238,7 +239,7 @@ function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => voi
     if (ended || now < readyAt) return;
     // Pay with the first sweet, so opening the game by accident costs nothing.
     if (!paid) {
-      data.coins--;
+      data.coins -= SUIKA_COST;
       save();
       paid = true;
       $('.coach').textContent = '';
@@ -260,7 +261,7 @@ function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => voi
     sound.miss();
     praise(t.jarFull, true);
     later(() => showCoinResult(
-      suikaTable(stage, level), board.score, best < 0 ? '' : t.suikaBest(board.values[best]), best >= GREAT_GRADE ? 2 : best >= GOOD_GRADE ? 1 : 0,
+      suikaTable(stage, level), board.score, best < 0 ? '' : t.suikaBest(board.values[best]), best >= GREAT_GRADE ? 2 : best >= GOOD_GRADE ? 1 : 0, SUIKA_COST,
       () => playSuika(stage, level, exit, earn), exit,
     ), 1500);
   };

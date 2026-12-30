@@ -2,6 +2,8 @@
 import { createRound, factKey, type Stats } from './game.ts';
 import { Pile, STEP, type Ball } from './physics.ts';
 
+/** Coins for one game. */
+export const POP_COST = 1;
 export const COLORS = 4;
 export const SWEET_COUNT = 18;
 export const START_MOVES = 25;

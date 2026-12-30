@@ -33,14 +33,14 @@ Pick one of four cards by touch or mouse, or type the answer on a keyboard.
   answer; the last numbers vanish for ten times theirs. The game ends when a sweet stays above the line, and there is
   no time limit for dropping. Merges in a row build a combo with ever bigger effects; two drops without a merge end it, and it
   never changes the score. As the pile nears the line a heartbeat speeds up, and sinking back is met with relief. Three stages (mix, 5s, 7s) and two levels: on the easy one every number has its own colour and size, on the
-  hard one three numbers share them, so only the answer tells them apart. Each game costs one coin.
+  hard one three numbers share them, so only the answer tells them apart. Each game costs two coins.
 - **20 questions** (`20問アタック` / `20 Questions`): a fixed-length round played in front of a growing town. Each correct answer
   adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves
   on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
-The title screen stacks the three modes, each with the coins it costs or earns. The two that cost a coin have equal
-weight; without a coin they stay in place but cannot be pressed, and only 20 questions can be played. The up and down arrow keys choose, and Enter starts.
+The title screen stacks the three modes, each with the coins it costs or earns. The two that cost coins have equal
+weight; one that the player cannot afford stays in place but cannot be pressed. 20 questions can always be played. The up and down arrow keys choose, and Enter starts.
 Every few seconds one of the sweets at the top jiggles, or all of them in a wave, unless the device asks for reduced motion.
 Its stripes take one of six colours, a different one each time the page is loaded or a game is finished. All other screens are mint.
 
@@ -53,7 +53,7 @@ recall speed over time from the 20-question mode, slow facts and recent activity
 
 ## Pictures
 
-Every finished game that costs a coin adds 16, 20 or 24 dots to a hidden picture, more after a big pop or a big number.
+Every finished game that costs coins adds 16, 20 or 24 dots to a hidden picture, more after a big pop or a big number.
 All dots of one game go into one picture, chosen by chance, and those left over when it is finished are lost. One picture
 is open at first, two after the first finish and three after the second. Finished pictures go into the album
 (`絵の図かん` / `Pictures`) with their names. The first ones are small: the first takes about 7 games, later ones about
@@ -96,7 +96,7 @@ the top left; tap it to switch. Progress from before there were players belongs 
 - `src/physics.ts`: circle physics of the pop puzzle
 - `src/pop.ts`, `src/pop-mode.ts`: rules and screen of the pop puzzle
 - `src/suika.ts`, `src/suika-mode.ts`: rules (with physics of its own) and screens of sweet merge
-- `src/jar.ts`, `src/coin-result.ts`: jar and result screen shared by the two games that cost a coin
+- `src/jar.ts`, `src/coin-result.ts`: jar and result screen shared by the two games that cost coins
 - `src/pictures.ts`, `src/picture-data.ts`: rules and data of the dot pictures
 - `src/drawing.ts`, `src/picture-pages.ts`: their SVG, the screen where dots land, and the album
 - `src/main.ts`: title and 20-question mode

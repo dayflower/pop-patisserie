@@ -3,6 +3,8 @@ import type { Rng } from './game.ts';
 import { STEP } from './physics.ts';
 import type { Fact } from './pop.ts';
 
+/** Coins for one game. */
+export const SUIKA_COST = 2;
 /** Answers in the order they grow. */
 export const STAGES = {
   mix: [4, 6, 8, 9, 12, 16, 18, 24, 36],

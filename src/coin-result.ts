@@ -5,8 +5,8 @@ import { rankResult } from './ranking-page.ts';
 import type { Table } from './ranking.ts';
 import { $, countUp, data, front, PARTY, renewGround, screen, show, sound } from './ui.ts';
 
-/** Result of a game that costs a coin, followed by its dots. `again` leads to where coins are won when there are none left. */
-export function showCoinResult(table: Table, score: number, best: string, play: Play, again: () => void, exit: () => void): void {
+/** Result of a game that costs coins, followed by its dots. `again` leads to where coins are won when fewer than `cost` are left. */
+export function showCoinResult(table: Table, score: number, best: string, play: Play, cost: number, again: () => void, exit: () => void): void {
   renewGround();
   // Saved together with the score, before any button can be missed.
   const painting = paint(data.album, dotsFor(play));
@@ -32,7 +32,7 @@ export function showCoinResult(table: Table, score: number, best: string, play: 
     stopCount();
     clearTimeout(party);
   };
-  const next = () => showPainting(painting, again, exit);
+  const next = () => showPainting(painting, cost, again, exit);
   $('.primary').onclick = next;
   const openedAt = performance.now();
   screen.onKey = (key) => {

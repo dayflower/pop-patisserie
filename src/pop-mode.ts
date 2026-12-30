@@ -3,7 +3,7 @@ import { showCoinResult } from './coin-result.ts';
 import { t } from './i18n.ts';
 import { Jar } from './jar.ts';
 import { STEP } from './physics.ts';
-import { blastPoints, Board, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, WIDE_BONUS, type Sphere } from './pop.ts';
+import { blastPoints, Board, POP_COST, REFUND_BLAST, STAR_BLAST, START_MOVES, TALL, WIDE, WIDE_BONUS, type Sphere } from './pop.ts';
 import { logGame } from './records.ts';
 import { STAR, SWEETS } from './sweets.ts';
 import { $, app, countUp, data, floatText, front, PARTY, praise, save, screen, shake, show, sound } from './ui.ts';
@@ -34,7 +34,7 @@ const GREAT_BLAST = 14;
 
 /** `earn` starts the mode where coins are won. */
 export function playPop(exit: () => void, earn: () => void): void {
-  if (data.coins <= 0) {
+  if (data.coins < POP_COST) {
     earn();
     return;
   }
@@ -138,7 +138,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     const stars = hits.filter((h) => h.body.star).length;
     biggest = Math.max(biggest, count);
     // Pay with the first move, so opening the game by accident costs nothing.
-    if (!paid) data.coins--;
+    if (!paid) data.coins -= POP_COST;
     paid = true;
     moves--;
     correctCount++;
@@ -223,7 +223,7 @@ export function playPop(exit: () => void, earn: () => void): void {
       const mid = toPage({ x: 0.5, y: shape.height / 2 });
       front.burst(mid.x, mid.y, PARTY, 200, Math.max(innerWidth, innerHeight));
     }, 250 + rest.length * 55);
-    later(() => showCoinResult('pop', score, t.popBest(biggest), biggest >= GREAT_BLAST ? 2 : biggest >= GOOD_BLAST ? 1 : 0, () => playPop(exit, earn), exit), 1250 + rest.length * 55);
+    later(() => showCoinResult('pop', score, t.popBest(biggest), biggest >= GREAT_BLAST ? 2 : biggest >= GOOD_BLAST ? 1 : 0, POP_COST, () => playPop(exit, earn), exit), 1250 + rest.length * 55);
   };
 
   // ---- Drawing ----

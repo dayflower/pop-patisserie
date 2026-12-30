@@ -6,12 +6,14 @@ import {
 } from './game.ts';
 import { lang, playerName, t } from './i18n.ts';
 import { playPop } from './pop-mode.ts';
+import { POP_COST } from './pop.ts';
 import { openThumbs, showAlbum } from './picture-pages.ts';
 import { rankResult, showRanking } from './ranking-page.ts';
 import { logGame } from './records.ts';
 import { showPlayers } from './players-page.ts';
 import { showRecords } from './records-page.ts';
 import { showSuika } from './suika-mode.ts';
+import { SUIKA_COST } from './suika.ts';
 import { SWEETS } from './sweets.ts';
 import { Town } from './town.ts';
 import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, paintGround, PARTY, playerLabel, roster, save, screen, show, sound, renewGround, SWAP_ICON, TAP_GUARD, titleGround, toggleLang } from './ui.ts';
@@ -27,7 +29,7 @@ const PRAISE = { cookie: 'NICE!', macaron: 'GREAT!', cake: 'EXCELLENT!' };
 /** Colours of the shells in one volley, outermost ring first. */
 const SHELLS = [['#ffcc4d', '#ffffff', '#ff7fa6'], ['#ff7fa6', '#fff3b0', '#ffffff'], ['#a57be0', '#ffffff', '#ffcc4d'], ['#6cd0c4', '#ffffff', '#ff7fa6'], ['#ff9d2e', '#fff3b0', '#e2264d']];
 
-/** Opens the 20 questions instead when there is no coin left. */
+/** Opens the 20 questions instead when there are too few coins left. */
 const startPop = () => playPop(showTitle, play);
 const startSuika = () => showSuika(showTitle, play);
 
@@ -67,7 +69,7 @@ function jiggleSweets(sweets: HTMLElement[]): () => void {
 
 function showTitle(): void {
   const coin = '<i class="coin"></i>';
-  const canPay = data.coins > 0;
+  const canPay = data.coins >= Math.min(POP_COST, SUIKA_COST);
   show(`
     <main class="title">
       <div class="title-sweets">
@@ -75,8 +77,8 @@ function showTitle(): void {
       </div>
       <h1>Pop Pâtisserie</h1>
       <div class="actions">
-        ${modeButton('pop-start', 3, t.pop, `${coin}1`, t.costs(1), canPay)}
-        ${modeButton('to-suika', 7, t.suika, `${coin}1`, t.costs(1), canPay)}
+        ${modeButton('pop-start', 3, t.pop, `${coin}${POP_COST}`, t.costs(POP_COST), data.coins >= POP_COST)}
+        ${modeButton('to-suika', 7, t.suika, `${coin}${SUIKA_COST}`, t.costs(SUIKA_COST), data.coins >= SUIKA_COST)}
         ${modeButton(canPay ? 'quiz-start' : 'quiz-start lead', 6, t.quiz, `+${coin}${QUIZ_COINS}`, t.earns(QUIZ_COINS))}
         <div class="extras">
           <button class="secondary to-album" type="button">${openThumbs()}<span>${t.album}</span></button>

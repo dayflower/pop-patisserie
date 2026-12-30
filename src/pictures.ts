@@ -1,4 +1,4 @@
-// Rules of the pictures that fill up with dots after each game that costs a coin. No DOM, so they can be tested.
+// Rules of the pictures that fill up with dots after each game that costs coins. No DOM, so they can be tested.
 import type { Rng } from './game.ts';
 import { PICTURE_ROWS } from './picture-data.ts';
 

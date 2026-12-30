@@ -20,8 +20,8 @@ export function openThumbs(): string {
   return data.album.open.map((o) => drawing(o.id, o.filled)).join('');
 }
 
-/** The dots are already saved: leaving early loses nothing. `again` leads to where coins are won when there are none left. */
-export function showPainting({ before, index, filled, finished, grew }: Painting, again: () => void, exit: () => void): void {
+/** The dots are already saved: leaving early loses nothing. `again` leads to where coins are won when fewer than `cost` are left. */
+export function showPainting({ before, index, filled, finished, grew }: Painting, cost: number, again: () => void, exit: () => void): void {
   const target = before[index];
   const gained = filled - target.filled;
   show(`
@@ -33,7 +33,7 @@ export function showPainting({ before, index, filled, finished, grew }: Painting
       <div class="foot">
         <p class="purse">${coins(data.coins)}</p>
         <div class="actions">
-          <button class="primary" type="button">${data.coins > 0 ? t.again : t.earnCoins}</button>
+          <button class="primary" type="button">${data.coins >= cost ? t.again : t.earnCoins}</button>
           <button class="secondary" type="button">${t.exit}</button>
         </div>
       </div>
