@@ -43,7 +43,7 @@ both portrait and landscape.
 
 - Progress lives in `localStorage` under one key per player, and the list of players under another. Player 1
   keeps the original key. Mutate the shared `data` from `ui.ts`, then call `save()` from `ui.ts`.
-- The language has its own key, shared by all players. Player names left at their default follow it (`playerName()`).
+- The language has its own key, shared by all players, and so do the last colours of the title screen. Player names left at their default follow it (`playerName()`).
 - `data` is refilled in place by `switchPlayer()`. Call that only outside a game.
 - Existing saves must keep loading. Give each new `Save` field a default in `emptySave()`; the merge in
   `load()` is shallow, so fields added inside nested objects need their own fallback.

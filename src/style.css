@@ -24,6 +24,13 @@ body {
   touch-action: manipulation;
 }
 
+/* Colours of the title screen, one per visit. Mint is the default above. */
+body[data-ground=strawberry] { --ground: #fbdfe6; --ground-2: #f6c6d3; --key-shadow: #d995a8; }
+body[data-ground=soda] { --ground: #d5eaf8; --ground-2: #b5d8ef; --key-shadow: #86b3d1; }
+body[data-ground=lemon] { --ground: #fcf0bd; --ground-2: #f7e092; --key-shadow: #d1b456; }
+body[data-ground=grape] { --ground: #e7def6; --ground-2: #d2c3ec; --key-shadow: #a893cc; }
+body[data-ground=silver] { --ground: #ebe7e8; --ground-2: #d8d2d4; --key-shadow: #a99fa3; }
+
 body.fever {
   --ground: #6d1743;
   --ground-2: #7f1d4f;

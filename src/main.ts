@@ -14,7 +14,7 @@ import { showRecords } from './records-page.ts';
 import { showSuika } from './suika-mode.ts';
 import { SWEETS } from './sweets.ts';
 import { Town } from './town.ts';
-import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, PARTY, playerLabel, roster, save, screen, show, sound, SWAP_ICON, TAP_GUARD, toggleLang } from './ui.ts';
+import { $, app, back, coins, countUp, currentPlayer, data, front, HOLE_ALLOWANCE, paintGround, PARTY, playerLabel, roster, save, screen, show, sound, renewGround, SWAP_ICON, TAP_GUARD, titleGround, toggleLang } from './ui.ts';
 
 /** Coins for finishing a round, however many answers were wrong. */
 const QUIZ_COINS = 3;
@@ -89,6 +89,7 @@ function showTitle(): void {
       </div>
       ${roster.players.length > 1 ? `<button class="player" type="button" title="${t.changePlayer}">${playerLabel(currentPlayer())}${SWAP_ICON}</button>` : ''}
     </main>`);
+  paintGround(titleGround());
   // A long press keeps children from landing on a page about their speed by accident.
   let hold = 0;
   const parents = $('.parents');
@@ -456,6 +457,7 @@ function play(): void {
 }
 
 function showResult(town: Town, bestCombo: number, score: number): void {
+  renewGround();
   const { record, ranked, heading, goal, podium } = rankResult('quiz', score);
   const earned = QUIZ_COINS + (record ? RECORD_COINS : 0);
   data.coins += earned;

@@ -2,7 +2,7 @@
 import { Sound } from './audio.ts';
 import { calmMotion, Fx } from './fx.ts';
 import { detectLang, lang, playerName, setLang, t, type Lang } from './i18n.ts';
-import { load, loadLang, loadRoster, save as store, saveLang, saveRoster, type Player } from './storage.ts';
+import { load, loadGround, loadLang, loadRoster, save as store, saveGround, saveLang, saveRoster, type Player } from './storage.ts';
 import { SWEETS } from './sweets.ts';
 
 /** Ignore taps this soon after a question appears: they are double taps, not answers. */
@@ -61,11 +61,40 @@ const SPEAKER_ON = `${SPEAKER}<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.
 const SPEAKER_OFF = `${SPEAKER}<path d="M16 9.5l5 5M21 9.5l-5 5"/>`;
 export const SWAP_ICON = icon('<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>');
 
+/** Stripes of the title screen, each with its colours in style.css. */
+const GROUNDS = ['mint', 'strawberry', 'soda', 'lemon', 'grape', 'silver'];
+let ground = loadGround();
+let groundIsOld = true;
+
+/** Give the title screen other colours the next time it is shown. Call when a game is finished. */
+export function renewGround(): void {
+  groundIsOld = true;
+}
+
+/** Stays the same until renewed, then never repeats the colours seen last, even across page loads. */
+export function titleGround(): string {
+  if (groundIsOld || !ground) {
+    const others = GROUNDS.filter((g) => g !== ground);
+    ground = others[Math.floor(Math.random() * others.length)];
+    groundIsOld = false;
+    saveGround(ground);
+  }
+  return ground;
+}
+
+/** Colour the stripes behind the current screen. Without a name they are mint, as in the games. */
+export function paintGround(name = 'mint'): void {
+  document.body.dataset.ground = name;
+  const colour = getComputedStyle(document.body).getPropertyValue('--ground').trim();
+  document.querySelector('meta[name="theme-color"]')!.setAttribute('content', colour);
+}
+
 export function show(html: string): void {
   screen.leave();
   screen.leave = () => {};
   screen.onKey = () => {};
   document.body.classList.remove('fever');
+  paintGround();
   back.clear();
   front.clear();
   app.innerHTML = `${html}<button class="mute" type="button"></button>`;

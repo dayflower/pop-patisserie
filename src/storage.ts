@@ -11,6 +11,7 @@ const KEY = 'pop-patisserie:v1';
 const ROSTER_KEY = 'pop-patisserie:players';
 /** The language belongs to the device, like the list of players. */
 const LANG_KEY = 'pop-patisserie:lang';
+const GROUND_KEY = 'pop-patisserie:ground';
 export const NAME_LENGTH = 12;
 
 export interface Player {
@@ -70,6 +71,23 @@ export function loadLang(): Lang | null {
 export function saveLang(lang: Lang): void {
   try {
     localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    // See save().
+  }
+}
+
+/** Colours of the title screen at the last visit, so that the next one can differ. */
+export function loadGround(): string | null {
+  try {
+    return localStorage.getItem(GROUND_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveGround(ground: string): void {
+  try {
+    localStorage.setItem(GROUND_KEY, ground);
   } catch {
     // See save().
   }
