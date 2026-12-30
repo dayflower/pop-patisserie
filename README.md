@@ -47,17 +47,28 @@ The build uses relative paths, so `dist/` can be served from any folder. The ico
   no time limit for dropping. Merges in a row build a combo with ever bigger effects; two drops without a merge end it, and it
   never changes the score. As the pile nears the line a heartbeat speeds up, and sinking back is met with relief. Three stages (mix, 5s, 7s) and two levels: on the easy one every number has its own colour and size, on the
   hard one three numbers share them, so only the answer tells them apart. Each game costs two coins.
+- **Cake cutting** (`ケーキカット` / `Cake Cutter`): each number on a cake tells how many squares its piece has. Drag from corner to corner
+  to cut the cake into rectangles with one number each. Knowing that 12 is 3×4 or 2×6 shows at once which pieces can fit. While
+  dragging, the sides are shown (`3×4`) but never the answer. Every cake can be cut in one way only, and no piece is
+  a single row. A game is three cakes, in one of three sizes. Right cuts in a row and cuts faster than usual in the same game score more; a wrong
+  size only ends the combo. A hint cuts one piece for few points, and a cake without hints and wrong sizes is perfect. Each game costs one coin.
+- **Chocolate box** (`チョコじんとり` / `Choco Four`): the 36 answers of the tables fill a box. In turn, two sides change just one of
+  two factors and take the square with the product; four in a row win. The factor that stays decides what the rival can take next, so knowing
+  the tables means seeing ahead. There are three computer rivals, or two people share the device. Choosing a taken square costs nothing. A
+  hint names a good square but not its formula. A win scores more the sooner it comes, and half the bonus after a hint or taking a move back. Games of
+  two people keep no score. Each game costs one coin.
 - **20 questions** (`20問アタック` / `20 Questions`): a fixed-length round played in front of a growing town. Each correct answer
   adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves
   on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
-The title screen stacks the three modes, each with the coins it costs or earns. The two that cost coins have equal
-weight; one that the player cannot afford stays in place but cannot be pressed. 20 questions can always be played. The up and down arrow keys choose, and Enter starts.
+The title screen shows the five modes, each with the coins it costs or earns. The four that cost coins have equal
+weight, two by two; one that the player cannot afford stays in place but cannot be pressed. 20 questions can always be played. The arrow keys choose, and Enter starts.
 Every few seconds one of the sweets at the top jiggles, or all of them in a wave, unless the device asks for reduced motion.
 Its stripes take one of six colours, a different one each time the page is loaded or a game is finished. All other screens are mint.
 
-Every mode has a ranking, and sweet merge has one for each stage and level. The result screen shows the player's own top three; the ranking page on the title
+Every mode has a ranking. Sweet merge has one for each stage and level, cake cutting one for each size, and the chocolate
+box one for each computer rival. The result screen shows the player's own top three; the ranking page on the title
 screen shows the top five, either the player's own or those of everyone who plays on this device.
 
 The title screen also has a page for parents (long press `おうちの人へ` / `For parents`). It starts with the players, each
@@ -109,7 +120,7 @@ use `書き出す` / `Export` at the bottom of the page for parents, then `読�
 
 - The player already knows the facts but recalls them slowly, so the goal is speed of recall.
 - Never show the player times, countdowns, scores out of 20, or school vocabulary.
-- One tap per answer. Wrong choices are believable mistakes, so guessing is a poor strategy.
+- One tap per answer, or one drag where the answer is a shape. Wrong choices are believable mistakes, so guessing is a poor strategy.
 - Facts that have become fast are sometimes asked as a missing factor (`7 × ? = 56`), at most five per round.
 - A miss costs nothing permanent: show the answer, bring the question back later, and reward the comeback.
 - Faster answers earn fancier sweets or buildings, relative to the player's own usual pace.
@@ -128,7 +139,10 @@ use `書き出す` / `Export` at the bottom of the page for parents, then `読�
 - `src/physics.ts`: circle physics of the pop puzzle
 - `src/pop.ts`, `src/pop-mode.ts`: rules and screen of the pop puzzle
 - `src/suika.ts`, `src/suika-mode.ts`: rules (with physics of its own) and screens of sweet merge
-- `src/jar.ts`, `src/coin-result.ts`: jar and result screen shared by the two games that cost coins
+- `src/cake.ts`, `src/cake-mode.ts`: rules and screens of cake cutting
+- `src/land.ts`, `src/land-mode.ts`: rules (with the computer rivals) and screens of the chocolate box
+- `src/jar.ts`: jar shared by the two games with falling sweets
+- `src/coin-setup.ts`, `src/coin-result.ts`: screens before and after the games that cost coins
 - `src/pictures.ts`, `src/picture-data.ts`: rules and data of the dot pictures
 - `src/drawing.ts`, `src/picture-pages.ts`: their SVG, the screen where dots land, and the album
 - `src/main.ts`: title and 20-question mode

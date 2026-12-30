@@ -110,9 +110,17 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
 .mode span { flex: 1; text-align: left; }
 .mode b { font-size: .85em; font-weight: 600; }
 .mode b .coin { margin-left: .1em; }
-.pop-start, .to-suika, .mode.lead { color: #fff; box-shadow: 0 7px 0 var(--mode-deep); }
+.tiles .mode, .mode.lead { color: #fff; box-shadow: 0 7px 0 var(--mode-deep); }
 .pop-start, .mode.lead { --mode-deep: var(--berry-deep); background: var(--berry); }
 .to-suika { --mode-deep: #55298a; background: #7c45bd; }
+.to-cake { --mode-deep: #7d3d00; background: #b35a00; }
+.to-land { --mode-deep: #4a2716; background: #7a4a34; }
+/* Two by two, with the name below, so that all games fit on a phone. */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.title .tiles .mode { flex-wrap: wrap; justify-content: space-between; align-content: center; gap: 2px 8px; min-height: 92px; padding: 8px 14px 10px; border-radius: 26px; font-size: clamp(14px, 4vw, 19px); }
+.tiles .mode img { order: 0; }
+.tiles .mode b { order: 1; font-size: 20px; }
+.tiles .mode span { order: 2; flex: 1 0 100%; text-align: center; line-height: 1.15; white-space: normal; word-break: keep-all; }
 /* Flat and dashed as well as pale, so that colour is not the only sign that it cannot be pressed. */
 .mode:disabled { transform: none; border: 2px dashed rgb(74 34 56 / .4); background: rgb(255 253 248 / .45); box-shadow: none; color: rgb(74 34 56 / .7); cursor: default; }
 .mode:disabled :is(img, .coin) { filter: grayscale(1); opacity: .55; }
@@ -397,12 +405,12 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   padding: calc(64px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
 .ranking h1 { font-size: clamp(26px, 5vh, 42px); line-height: 1.1; }
-/* Three games side by side, down to the narrowest phones. */
+/* Side by side, down to the narrowest phones. */
 .ranking .tabs button { padding: 0 clamp(8px, 2.6vw, 26px); font-size: clamp(13px, 3.9vw, 17px); }
-/* The three names are too long for one line on phones, so each may take two. */
-@media (max-width: 480px) {
-  .ranking > .tabs:first-of-type { width: 100%; }
-  .ranking > .tabs:first-of-type button { flex: 1; padding: 0 6px; line-height: 1.2; white-space: normal; word-break: keep-all; }
+/* The names are too long for one line on phones, so each may take two. */
+@media (max-width: 600px) {
+  .ranking > .tabs:first-of-type { flex-wrap: wrap; justify-content: center; width: 100%; }
+  .ranking > .tabs:first-of-type button { flex: 0 1 33%; padding: 0 6px; line-height: 1.2; white-space: normal; word-break: keep-all; }
 }
 .tables:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tabs { display: flex; padding: 4px; border-radius: 26px; background: rgb(255 255 255 / .55); }
@@ -546,7 +554,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .guide .chip img, .preview .chip img { display: none; }
 .guide .evolution .chip b, .preview .chip b { margin: 0; font-size: max(13px, calc(var(--chip) * .46)); }
 
-.suika-setup {
+.setup {
   height: 100%;
   overflow-y: auto;
   touch-action: pan-y;
@@ -559,11 +567,11 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   font-size: clamp(15px, 2.4vh, 20px);
   font-weight: 600;
 }
-.suika-setup::before, .suika-setup::after { content: ''; margin: auto; }
-.suika-setup h1 { font-size: clamp(28px, min(6vh, 11vw), 54px); line-height: 1.1; }
-.suika-setup .evolution { --cell: clamp(30px, 8.4vw, 64px); padding: 10px 12px; border-radius: 40px; background: rgb(255 255 255 / .55); }
-.suika-setup .primary { flex: none; }
-.suika-setup .purse small { display: block; font-size: 15px; font-weight: 500; }
+.setup::before, .setup::after { content: ''; margin: auto; }
+.setup h1 { font-size: clamp(28px, min(6vh, 11vw), 54px); line-height: 1.1; }
+.setup .evolution { --cell: clamp(30px, 8.4vw, 64px); padding: 10px 12px; border-radius: 40px; background: rgb(255 255 255 / .55); }
+.setup .primary { flex: none; }
+.setup .purse small { display: block; font-size: 15px; font-weight: 500; }
 
 .suika {
   height: 100%;
@@ -596,9 +604,135 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   .suika .guide { flex-direction: column; justify-content: flex-end; }
   .suika .evolution { --cell: 31px; flex: none; width: 100%; row-gap: 4px; }
   .suika .field { margin-top: 40px; }
-  .suika-setup { padding-top: calc(10px + env(safe-area-inset-top)); gap: 6px; }
-  .suika-setup .evolution { --cell: 38px; padding-block: 4px; }
-  .suika-setup .primary { min-height: 48px; font-size: 20px; }
+  .setup { padding-top: calc(10px + env(safe-area-inset-top)); gap: 6px; }
+  .setup .evolution { --cell: 38px; padding-block: 4px; }
+  .setup .primary { min-height: 48px; font-size: 20px; }
+}
+
+/* Cake cutting and the chocolate box */
+.cutting, .land {
+  height: 100%;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: calc(60px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+.cutting { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.land { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.cutting .field, .land .field { width: 100%; height: 100%; }
+.say {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 520px);
+  min-height: 52px;
+  padding: 4px 14px;
+  border: 4px solid var(--paper);
+  border-radius: 20px;
+  background: var(--paper);
+  color: #4a2238;
+  font-size: clamp(16px, min(2.6vh, 4.4vw), 22px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.say img { flex: none; width: 34px; height: 34px; }
+.say span b { display: block; }
+.say[data-side='0'] { border-color: var(--berry); }
+.say[data-side='1'] { border-color: #371527; border-style: dashed; }
+.cakes { display: flex; gap: 10px; }
+.cakes img { width: 32px; height: 32px; filter: grayscale(1); opacity: .35; }
+.cakes img.on { filter: none; opacity: 1; animation: place .4s ease-out; }
+.cake { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+/* The keyboard cursor on the cake shows the focus instead. */
+.cake:focus { outline: none; }
+/* Small, to leave the numbers around a new piece readable. */
+.cutting ~ .float:not(.big) { font-size: 24px; }
+.cake text, .cake-example text { font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.slice { transform-box: fill-box; transform-origin: center; }
+.slice.fresh { animation: serve .32s ease-out; }
+.cake.done .slice { animation: jiggle .6s 2 ease-in-out; }
+@keyframes serve { from { transform: scale(.75); } 60% { transform: scale(1.05); } }
+@keyframes jiggle { 50% { transform: scale(.93) rotate(2deg); } }
+.tools { display: flex; justify-content: center; gap: 12px; }
+.tools button { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--paper); box-shadow: 0 5px 0 var(--key-shadow); font-size: 17px; font-weight: 600; }
+.tools button:active:enabled { transform: translateY(3px); box-shadow: 0 2px 0 var(--key-shadow); }
+.tools button:disabled { opacity: .5; cursor: default; }
+.cake-example { display: block; width: min(38vw, 18vh); overflow: visible; }
+
+.land .field { display: grid; place-items: center; container-type: size; }
+.box { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 8px; border-radius: 18px; background: #7a4a34; }
+.land .box { width: min(100cqw, 118cqh, 620px); }
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.18;
+  min-width: 0;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: #f3dfc4;
+  color: #4a2238;
+  font-size: clamp(18px, 4.4cqw, 30px);
+  line-height: 1;
+}
+.square[data-owner] { align-content: center; font-size: clamp(14px, 3.2cqw, 20px); }
+.square img { width: min(46%, 40px); }
+.square[data-owner='0'] { border-color: var(--berry); background: #ffd3de; }
+.square[data-owner='1'] { border-color: #371527; border-style: dashed; background: #c9a184; }
+.square.latest, .square.line, .square.aim { box-shadow: 0 0 0 4px #ffcc4d; }
+.square.aim { background: #fff3b0; }
+.square.latest { animation: place .3s ease-out; }
+.square.line { z-index: 1; animation: jiggle .6s 3 ease-in-out; }
+.pad { display: grid; gap: 4px; width: min(100%, 520px); }
+.pad .tools { margin-top: 12px; }
+.keys { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; border-radius: 14px; }
+.keys button { min-height: 50px; padding: 0; border-radius: 13px; background: var(--paper); box-shadow: 0 5px 0 var(--key-shadow); font-size: 22px; font-weight: 600; }
+.keys button:disabled { color: #4a2238; cursor: default; opacity: .6; }
+.keys [aria-pressed=true] { transform: translateY(4px); background: #ffcc4d; box-shadow: inset 0 0 0 4px #4a2238; }
+.keys [aria-pressed=true]:disabled { opacity: 1; }
+.keys.chosen { outline: 3px dashed #2f6fd0; outline-offset: 4px; }
+.times { justify-self: center; font-size: 22px; line-height: 1.4; }
+.land-example { grid-template-columns: repeat(4, 62px); }
+.land-example .square { height: 52px; aspect-ratio: auto; font-size: 17px; }
+.land-example .square:last-child { box-shadow: 0 0 0 4px #ffcc4d; }
+/* Up to four choices, down to the narrowest phones. */
+.setup .tabs button { padding: 0 clamp(6px, 2.6vw, 26px); font-size: clamp(14px, 4vw, 17px); }
+.setup > p { max-width: 32em; }
+/* Japanese texts have spaces where a line may break. */
+.setup > p, .say { word-break: keep-all; overflow-wrap: anywhere; }
+.land .say { min-height: 62px; }
+
+@media (orientation: portrait) and (max-height: 700px) {
+  .keys button { min-height: 44px; }
+  .times { line-height: 1; }
+}
+/* The cake or the box on one side, everything else on the other. */
+@media (orientation: landscape) {
+  .cutting, .land { column-gap: 20px; }
+  .cutting { grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(210px, 300px); }
+  .land { grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1.1fr) minmax(270px, 1fr); }
+  .cutting .field, .land .field { grid-column: 1; grid-row: 1 / -1; }
+  .cutting :is(.cakes, .say, .tools), .land :is(.say, .pad) { grid-column: 2; }
+  .cutting .cakes { grid-row: 1; align-self: end; }
+  .cutting .say { grid-row: 2; }
+  .cutting .tools { grid-row: 3; }
+  .land .say { grid-row: 1; align-self: end; }
+  .land .pad { grid-row: 2; align-self: start; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .cutting, .land { padding-top: calc(54px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .land { grid-template-rows: auto auto; align-content: center; gap: 4px 14px; }
+  .land .say { min-height: 44px; font-size: 15px; }
+  .keys button { min-height: 40px; }
+  .times { font-size: 16px; line-height: 1; }
+  .pad .tools { margin-top: 8px; }
+  .tools button { min-height: 44px; font-size: 15px; }
+  .square img { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slice.fresh, .cake.done .slice, .square, .cakes img { animation: none !important; }
 }
 
 /* Page for parents */
@@ -787,6 +921,30 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   .title .mode { min-height: 48px; }
   .title .to-ranking { min-height: 44px; }
   .title .purse { font-size: 16px; }
+}
+
+/* The tiles are taller than plain rows, so short screens put the name beside the picture. */
+@media (max-height: 600px) {
+  .title .tiles { gap: 10px; }
+  .title .tiles .mode { flex-wrap: nowrap; gap: 6px; min-height: 54px; padding: 4px 10px 4px 8px; font-size: 14px; }
+  .title .tiles .mode img { width: 28px; height: 28px; }
+  .title .tiles .mode span { order: 0; flex: 1; text-align: left; }
+  .title .tiles .mode b { font-size: 16px; }
+}
+/* No room for the pictures here: the names matter more. */
+@media (max-height: 600px) and (max-width: 700px) {
+  .title .tiles .mode { padding: 4px 8px 4px 10px; font-size: 13px; }
+  .title .tiles .mode img { display: none; }
+}
+@media (max-height: 340px) {
+  .title .actions { gap: 8px; }
+  .title .tiles { gap: 8px; }
+  .title .tiles .mode, .title .mode { min-height: 46px; }
+  .title .extras { margin-top: 4px; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .title { gap: 8px; }
+  .title-foot button { padding: 0 10px; font-size: 13px; }
 }
 
 /* Room for a long score beside "Sound OFF" on phones. */

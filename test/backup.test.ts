@@ -78,7 +78,7 @@ test('damaged parts are refused', () => {
     ['saves.1.muted', 1], ['saves.1.coins', -1], ['saves.1.coins', '8'], ['saves.1.stats', []], ['saves.1.stats.7x8', { misses: 0 }],
     ['saves.1.popStats', null], ['saves.1.lastRound', 'x'], ['saves.1.log', {}], ['saves.1.log.0.t', 1e300], ['saves.1.log.0.ms', 'fast'],
     ['saves.1.tops.quiz', null], ['saves.1.tops.quiz.0', { score: 'high', t: null }],
-    ['saves.1.suikaStage', 'toString'], ['saves.1.suikaLevel', 'x'], ['saves.1.album', { open: [] }], ['saves.1.album.open.0.filled', null],
+    ['saves.1.suikaStage', 'toString'], ['saves.1.suikaLevel', 'x'], ['saves.1.cakeSize', 'huge'], ['saves.1.landRival', null], ['saves.1.album', { open: [] }], ['saves.1.album.open.0.filled', null],
   ];
   for (const [path, value] of damage) assert.equal(readBackup(altered({ [path]: value })), 'broken', `${path}: ${value}`);
 });

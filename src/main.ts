@@ -1,11 +1,15 @@
 import './fonts.css';
 import './style.css';
+import { showCake } from './cake-mode.ts';
+import { CAKE_COST } from './cake.ts';
 import { calmMotion } from './fx.ts';
 import {
   answerOf, boomPoints, choicesFor, createRound, factKey, FEVER_COMBO, GARLAND_LENGTH, holeChoicesFor, lightsFor, multiplier, nextCombo, personalPace,
   pointsFor, reactionTime, recordAnswer, scheduleRetry, skyAfter, tierFor, type Question, type Tier,
 } from './game.ts';
 import { lang, playerName, t } from './i18n.ts';
+import { showLand } from './land-mode.ts';
+import { LAND_COST } from './land.ts';
 import { playPop } from './pop-mode.ts';
 import { POP_COST } from './pop.ts';
 import { openThumbs, showAlbum } from './picture-pages.ts';
@@ -34,6 +38,8 @@ const SHELLS = [['#ffcc4d', '#ffffff', '#ff7fa6'], ['#ff7fa6', '#fff3b0', '#ffff
 /** Opens the 20 questions instead when there are too few coins left. */
 const startPop = () => playPop(showTitle, play);
 const startSuika = () => showSuika(showTitle, play);
+const startCake = () => showCake(showTitle, play);
+const startLand = () => showLand(showTitle, play);
 
 /** One game on the title screen, with the coins it takes or gives. */
 const modeButton = (cls: string, sweet: number, label: string, tag: string, tagLabel: string, enabled = true): string => `
@@ -71,7 +77,9 @@ function jiggleSweets(sweets: HTMLElement[]): () => void {
 
 function showTitle(): void {
   const coin = '<i class="coin"></i>';
-  const canPay = data.coins >= Math.min(POP_COST, SUIKA_COST);
+  const canPay = data.coins >= Math.min(POP_COST, SUIKA_COST, CAKE_COST, LAND_COST);
+  const paid = (cls: string, sweet: number, label: string, cost: number) =>
+    modeButton(cls, sweet, label, `${coin}${cost}`, t.costs(cost), data.coins >= cost);
   show(`
     <main class="title">
       <div class="title-sweets">
@@ -79,9 +87,13 @@ function showTitle(): void {
       </div>
       <h1>Pop Pâtisserie</h1>
       <div class="actions">
-        ${modeButton('pop-start', 3, t.pop, `${coin}${POP_COST}`, t.costs(POP_COST), data.coins >= POP_COST)}
-        ${modeButton('to-suika', 7, t.suika, `${coin}${SUIKA_COST}`, t.costs(SUIKA_COST), data.coins >= SUIKA_COST)}
-        ${modeButton(canPay ? 'quiz-start' : 'quiz-start lead', 6, t.quiz, `+${coin}${QUIZ_COINS}`, t.earns(QUIZ_COINS))}
+        <div class="tiles">
+          ${paid('pop-start', 3, t.tabs.pop, POP_COST)}
+          ${paid('to-suika', 7, t.tabs.suika, SUIKA_COST)}
+          ${paid('to-cake', 6, t.tabs.cake, CAKE_COST)}
+          ${paid('to-land', 8, t.tabs.land, LAND_COST)}
+        </div>
+        ${modeButton(canPay ? 'quiz-start' : 'quiz-start lead', 0, t.quiz, `+${coin}${QUIZ_COINS}`, t.earns(QUIZ_COINS))}
         <div class="extras">
           <button class="secondary to-album" type="button">${openThumbs()}<span>${t.album}</span></button>
           <button class="secondary to-ranking" type="button">🏆 ${t.ranking}</button>
@@ -129,6 +141,8 @@ function showTitle(): void {
   };
   $('.pop-start').onclick = startPop;
   $('.to-suika').onclick = startSuika;
+  $('.to-cake').onclick = startCake;
+  $('.to-land').onclick = startLand;
   $('.quiz-start').onclick = play;
   $('.to-album').onclick = () => showAlbum(showTitle);
   $('.to-ranking').onclick = () => showRanking(showTitle);
@@ -136,8 +150,21 @@ function showTitle(): void {
   screen.onKey = (key) => {
     const buttons = [...app.querySelectorAll<HTMLButtonElement>('.title .actions button:enabled')];
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (key === 'ArrowDown') buttons[(at + 1) % buttons.length].focus();
-    else if (key === 'ArrowUp') buttons[at > 0 ? at - 1 : buttons.length - 1].focus();
+    if (key === 'ArrowRight') buttons[(at + 1) % buttons.length].focus();
+    else if (key === 'ArrowLeft') buttons[at > 0 ? at - 1 : buttons.length - 1].focus();
+    else if (key === 'ArrowDown' || key === 'ArrowUp') {
+      const down = key === 'ArrowDown';
+      if (at < 0) {
+        buttons[down ? 0 : buttons.length - 1].focus();
+        return;
+      }
+      const from = buttons[at].getBoundingClientRect();
+      const boxes = buttons.map((button) => ({ button, box: button.getBoundingClientRect() }));
+      const beyond = boxes.filter(({ box }) => (down ? box.top >= from.bottom : box.bottom <= from.top));
+      // The nearest row first, then the nearest button in it. Past the last row it goes on at the other end.
+      const rank = ({ box }: (typeof boxes)[number]) => (down ? box.top : -box.top) * 10000 + Math.abs(box.left - from.left);
+      (beyond.length ? beyond : boxes).reduce((a, b) => (rank(b) < rank(a) ? b : a)).button.focus();
+    }
   };
 }
 

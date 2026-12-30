@@ -60,10 +60,11 @@ test('best scores saved before there were rankings become first places', () => {
 
 test('rankings saved before the merging game gain empty lists for it', () => {
   store.set('pop-patisserie:v1', JSON.stringify({ tops: { pop: [{ score: 5, t: 1 }], quiz: [] } }));
-  const { tops, suikaStage, suikaLevel } = load(1);
+  const { tops, suikaStage, suikaLevel, cakeSize, landRival } = load(1);
   assert.deepEqual(tops, { ...emptyTops(), pop: [{ score: 5, t: 1 }] });
   assert.deepEqual(tops['suika-seven-hard'], []);
-  assert.deepEqual([suikaStage, suikaLevel], ['mix', 'easy']);
+  assert.deepEqual([tops['cake-large'], tops['land-master']], [[], []]);
+  assert.deepEqual([suikaStage, suikaLevel, cakeSize, landRival], ['mix', 'easy', 'small', 'novice']);
 });
 
 test('progress saved before there were pictures starts with an empty album', () => {

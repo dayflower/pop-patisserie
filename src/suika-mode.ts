@@ -1,4 +1,5 @@
 import { showCoinResult } from './coin-result.ts';
+import { showSetup } from './coin-setup.ts';
 import { calmMotion } from './fx.ts';
 import { FEVER_COMBO } from './game.ts';
 import { t } from './i18n.ts';
@@ -11,7 +12,7 @@ import {
   type Level, type Merge, type Piece, type Stage,
 } from './suika.ts';
 import { SWEETS, type Sweet } from './sweets.ts';
-import { $, app, coins, countUp, data, front, PARTY, praise, save, screen, shake, show, sound } from './ui.ts';
+import { $, app, countUp, data, front, PARTY, praise, save, screen, shake, show, sound } from './ui.ts';
 
 interface Look { sweet: Sweet; disc: string }
 
@@ -55,46 +56,19 @@ const evolution = (stage: Stage, level: Level): string => `
 
 /** Choose a stage and a level. `earn` starts the mode where coins are won. */
 export function showSuika(exit: () => void, earn: () => void): void {
-  const tab = (key: string, label: string) => `<button data-tab="${key}" type="button">${label}</button>`;
-  show(`
-    <main class="suika-setup">
-      <button class="quit" type="button">${t.back}</button>
-      <h1>${t.suika}</h1>
-      <p>${t.suikaRule}</p>
-      <div class="tables">
-        <div class="tabs">${STAGE_KEYS.map((s) => tab(s, t.stages[s])).join('')}</div>
-        <div class="tabs">${LEVELS.map((l) => tab(l, t.levels[l])).join('')}</div>
-      </div>
-      <p class="level-help" aria-live="polite"></p>
-      <div class="preview"></div>
-      <button class="primary" type="button">${t.start}</button>
-      <p class="purse">${coins(data.coins)}<small>${t.startCost(SUIKA_COST)}</small></p>
-    </main>`);
-  const tabs = app.querySelectorAll<HTMLButtonElement>('[data-tab]');
-  const render = () => {
-    $('.preview').innerHTML = evolution(data.suikaStage, data.suikaLevel);
-    $('.level-help').textContent = t.levelHelp[data.suikaLevel];
-    for (const button of tabs) {
-      const key = button.dataset.tab;
-      button.setAttribute('aria-pressed', String(key === data.suikaStage || key === data.suikaLevel));
-    }
-  };
-  for (const button of tabs) {
-    button.onclick = () => {
-      const key = button.dataset.tab;
-      if (LEVELS.includes(key as Level)) data.suikaLevel = key as Level;
-      else data.suikaStage = key as Stage;
-      save();
-      render();
-    };
-  }
-  const start = () => playSuika(data.suikaStage, data.suikaLevel, exit, earn);
-  $('.quit').onclick = exit;
-  $('.primary').onclick = start;
-  screen.onKey = (key) => {
-    if (key === 'Enter' || key === ' ') start();
-  };
-  render();
+  showSetup({
+    title: t.suika,
+    rule: t.suikaRule,
+    choices: [
+      { keys: STAGE_KEYS, labels: t.stages, current: () => data.suikaStage, choose: (key) => (data.suikaStage = key as Stage) },
+      { keys: LEVELS, labels: t.levels, current: () => data.suikaLevel, choose: (key) => (data.suikaLevel = key as Level) },
+    ],
+    help: () => t.levelHelp[data.suikaLevel],
+    preview: () => evolution(data.suikaStage, data.suikaLevel),
+    cost: SUIKA_COST,
+    start: () => playSuika(data.suikaStage, data.suikaLevel, exit, earn),
+    exit,
+  });
 }
 
 function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => void): void {

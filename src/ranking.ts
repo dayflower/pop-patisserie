@@ -1,4 +1,6 @@
 // High scores kept for each player. No DOM, so the rules can be tested.
+import { CAKE_TABLES, type CakeTable } from './cake.ts';
+import { LAND_TABLES, type LandTable } from './land.ts';
 import { SUIKA_TABLES, type SuikaTable } from './suika.ts';
 
 export interface Rank {
@@ -8,11 +10,11 @@ export interface Rank {
 }
 
 /** A list of scores that can be compared with each other. */
-export type Table = 'pop' | 'quiz' | SuikaTable;
+export type Table = 'pop' | 'quiz' | SuikaTable | CakeTable | LandTable;
 export type Tops = Record<Table, Rank[]>;
 
 export const emptyTops = (): Tops =>
-  Object.fromEntries(['pop', 'quiz', ...SUIKA_TABLES].map((table) => [table, []])) as unknown as Tops;
+  Object.fromEntries(['pop', 'quiz', ...SUIKA_TABLES, ...CAKE_TABLES, ...LAND_TABLES].map((table) => [table, []])) as unknown as Tops;
 
 /** Rows on the ranking page. */
 export const RANKS = 5;

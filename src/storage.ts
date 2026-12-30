@@ -1,6 +1,8 @@
 import type { Progress } from './backup.ts';
+import type { CakeSize } from './cake.ts';
 import type { Stats } from './game.ts';
 import { isLang, t, type Lang } from './i18n.ts';
+import type { LandRival } from './land.ts';
 import { emptyAlbum, type Album } from './pictures.ts';
 import { emptyTops, type Tops } from './ranking.ts';
 import type { LogEntry } from './records.ts';
@@ -45,6 +47,9 @@ export interface Save {
   /** Latest choice in the merging game. */
   suikaStage: Stage;
   suikaLevel: Level;
+  /** Latest choices in the cake and chocolate games. */
+  cakeSize: CakeSize;
+  landRival: LandRival;
   /** Pictures that fill up with dots. */
   album: Album;
 }
@@ -53,7 +58,7 @@ export const emptySave = (): Save => ({
   muted: false, stats: {}, lastRound: [],
   popTaught: false, popStats: {},
   coins: START_COINS, log: [], tops: emptyTops(),
-  suikaStage: 'mix', suikaLevel: 'easy', album: emptyAlbum(),
+  suikaStage: 'mix', suikaLevel: 'easy', cakeSize: 'small', landRival: 'novice', album: emptyAlbum(),
 });
 
 /** Player 1 keeps the key used before there were several players, so old progress stays theirs. */

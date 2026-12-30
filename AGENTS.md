@@ -25,7 +25,7 @@ both portrait and landscape.
 
 - Node runs the tests by stripping types. Use `.ts` extensions in relative imports, `import type` or
   inline `type` for types, and no enums, namespaces or constructor parameter properties.
-- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `pictures.ts` and `records.ts` free of DOM and storage access, including
+- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `cake.ts`, `land.ts`, `pictures.ts` and `records.ts` free of DOM and storage access, including
   through their imports. Put new rules there, with tests, and leave screens to render them.
 - Randomness in rules goes through an injectable `rng` parameter defaulting to `Math.random`.
 - The game must work offline: load nothing from other sites. The build puts every file into the cache of the service

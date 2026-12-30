@@ -1,5 +1,7 @@
 // Every text shown in the game, in each language. No DOM or storage, so it can be tested.
 import type { Problem } from './backup.ts';
+import type { CakeSize } from './cake.ts';
+import type { LandRival } from './land.ts';
 import type { Speed } from './records.ts';
 import type { Level, Stage } from './suika.ts';
 
@@ -27,7 +29,6 @@ const ja = {
   defaultName: (id: number): string => `プレイヤー${id}`,
 
   // Title
-  pop: 'はじけるパティスリー',
   suika: 'くっつきスイーツ',
   quiz: '20問アタック',
   ranking: 'ランキング',
@@ -86,6 +87,45 @@ const ja = {
   jarFull: 'いっぱい！',
   suikaBest: (value: number): string => `いちばん大きい数は ${value}！`,
 
+  // Cake cutting
+  cake: 'ケーキカット',
+  cakeSizes: { small: '小さい', medium: 'ふつう', large: '大きい' } as Record<CakeSize, string>,
+  cakeRule: '数字と 同じ数の マスを、四角く 切りわけよう！',
+  cakeGoal: (n: number): string => `ケーキを${n}つ 切ったら、おしまい`,
+  cakeHelp: '角から ななめに なぞってね',
+  cakeBoard: 'ケーキ。矢印キーで動き、スペースキーで切りはじめて、もう一度おすと切れます',
+  oneNumber: '四角に 数字を 1つだけ 入れてね',
+  wrongSize: (h: number, w: number, value: number): string => `${h}×${w}=${h * w}　ここは ${value}だよ`,
+  rightSize: (h: number, w: number): string => `${h}×${w}=${h * w}！`,
+  tookBack: 'もとに もどしたよ',
+  cakeDone: 'できあがり！',
+  cakePerfect: 'パーフェクト！',
+  cakesPerfect: (n: number): string => (n ? `パーフェクトな ケーキ ${n}つ！` : ''),
+  hintButton: 'ヒント',
+  undo: '1つ もどす',
+
+  // Chocolate box
+  land: 'チョコじんとり',
+  landRivals: { novice: 'みならい', chef: 'パティシエ', master: 'めいじん', friend: 'ふたりで' } as Record<LandRival, string>,
+  landRule: 'かけ算の 答えの マスを とって、先に 4つ ならべたら 勝ち！',
+  landHelp: { novice: 'はじめてなら この子から', chef: 'じゃまも してくるよ', master: '先の先まで 読んでくるよ', friend: 'ひとつの画面で かわりばんこ' } as Record<LandRival, string>,
+  /** The two of a pair sharing the device, named after their sweets. */
+  landPair: ['ケーキ', 'チョコ'],
+  yourTurn: 'きみの番',
+  turnOf: (name: string): string => `${name}の番`,
+  moveOne: '上か 下の 数字を 1つだけ かえてね',
+  thinking: 'かんがえているよ…',
+  sameNumber: 'べつの 数字を えらんでね',
+  squareTaken: (a: number, b: number): string => `${a}×${b}=${a * b} は もう とられているよ`,
+  aimFor: (answer: number): string => `${answer}が よさそう。何×何かな？`,
+  upperNumber: '上の数字',
+  lowerNumber: '下の数字',
+  fourInRow: '4つ ならんだ！',
+  youWon: 'きみの 勝ち！',
+  landWon: (name: string): string => `${name}の 勝ち！`,
+  landLost: (name: string): string => `${name}が 4つ ならべたよ。いい勝負！`,
+  landDraw: 'ひきわけ！',
+
   // Pictures
   album: '絵の図かん',
   toDots: 'ドットをもらう',
@@ -100,8 +140,8 @@ const ja = {
   noPictures: 'かんせいした絵が ここに ならぶよ',
 
   // Ranking
-  /** Names of the games on narrow tabs, with the places where they may break. */
-  tabs: { pop: 'はじける<wbr>パティスリー', suika: 'くっつき<wbr>スイーツ', quiz: '20問<wbr>アタック' },
+  /** Names of the games on narrow tabs and buttons, with the places where they may break. */
+  tabs: { pop: 'はじける<wbr>パティスリー', suika: 'くっつき<wbr>スイーツ', cake: 'ケーキ<wbr>カット', land: 'チョコ<wbr>じんとり', quiz: '20問<wbr>アタック' },
   newBest: '自己ベスト更新！',
   ranked: (place: number): string => `${place}位に ランクイン！`,
   finished: 'できあがり！',
@@ -195,7 +235,6 @@ const en: Messages = {
   coins: (n) => count(n, 'coin'),
   defaultName: (id) => `Player ${id}`,
 
-  pop: 'Pop Puzzle',
   suika: 'Sweet Merge',
   quiz: '20 Questions',
   ranking: 'High scores',
@@ -251,6 +290,42 @@ const en: Messages = {
   jarFull: 'Full!',
   suikaBest: (value) => `Your biggest number: ${value}!`,
 
+  cake: 'Cake Cutter',
+  cakeSizes: { small: 'Small', medium: 'Medium', large: 'Large' },
+  cakeRule: 'The number tells how many squares. Cut the cake into boxes!',
+  cakeGoal: (n) => `The game ends after ${count(n, 'cake')}`,
+  cakeHelp: 'Drag from corner to corner',
+  cakeBoard: 'Cake. Move with the arrow keys, press space to start a cut and again to finish it',
+  oneNumber: 'Put just one number in the box',
+  wrongSize: (h, w, value) => `${h}×${w}=${h * w}. This one is ${value}`,
+  rightSize: (h, w) => `${h}×${w}=${h * w}!`,
+  tookBack: 'Put back together',
+  cakeDone: 'All cut!',
+  cakePerfect: 'PERFECT!',
+  cakesPerfect: (n) => (n ? `Perfect cakes: ${n}!` : ''),
+  hintButton: 'Hint',
+  undo: 'Undo',
+
+  land: 'Choco Four',
+  landRivals: { novice: 'Novice', chef: 'Chef', master: 'Master', friend: '2 players' },
+  landRule: 'Multiply to take squares. The first with 4 in a row wins!',
+  landHelp: { novice: 'Start with this one', chef: 'Gets in your way', master: 'Thinks far ahead', friend: 'Take turns on one screen' },
+  landPair: ['Cake', 'Choco'],
+  yourTurn: 'Your turn',
+  turnOf: (name) => `${name}’s turn`,
+  moveOne: 'Change just one number',
+  thinking: 'Thinking…',
+  sameNumber: 'Pick another number',
+  squareTaken: (a, b) => `${a}×${b}=${a * b} is already taken`,
+  aimFor: (answer) => `Try to get ${answer}. What times what?`,
+  upperNumber: 'Top number',
+  lowerNumber: 'Bottom number',
+  fourInRow: '4 in a row!',
+  youWon: 'You win!',
+  landWon: (name) => `${name} wins!`,
+  landLost: (name) => `${name} got 4 in a row. Good game!`,
+  landDraw: 'A draw!',
+
   album: 'Pictures',
   toDots: 'Get your dots',
   dotsWon: (n) => `You got ${count(n, 'dot')}!`,
@@ -263,7 +338,7 @@ const en: Messages = {
   finishedPictures: (n) => `Finished: ${count(n, 'picture')}`,
   noPictures: 'Finished pictures go here',
 
-  tabs: { pop: 'Pop Puzzle', suika: 'Sweet Merge', quiz: '20 Questions' },
+  tabs: { pop: 'Pop Puzzle', suika: 'Sweet Merge', cake: 'Cake Cutter', land: 'Choco Four', quiz: '20 Questions' },
   newBest: 'Your new best!',
   ranked: (place) => `${ordinal(place)} place!`,
   finished: 'All done!',

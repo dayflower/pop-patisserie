@@ -1,4 +1,6 @@
+import { CAKE_SIZES, cakeTable, type CakeSize } from './cake.ts';
 import { t } from './i18n.ts';
+import { LAND_LEVELS, landTable, type LandLevel } from './land.ts';
 import { addRank, everyone, PODIUM, RANKS, type Rank, type Table } from './ranking.ts';
 import { load } from './storage.ts';
 import { LEVELS, STAGE_KEYS, suikaTable, type Level, type Stage } from './suika.ts';
@@ -40,26 +42,32 @@ export function rankResult(table: Table, score: number): { record: boolean; rank
 export function showRanking(exit: () => void): void {
   const me = { ...currentPlayer(), tops: data.tops };
   const players = roster.players.map((p) => (p.id === me.id ? me : { ...p, tops: load(p.id).tops }));
-  let mode: 'pop' | 'quiz' | 'suika' = 'pop';
+  const modes = ['pop', 'suika', 'cake', 'land', 'quiz'] as const;
+  let mode: (typeof modes)[number] = 'pop';
   let stage = data.suikaStage;
   let level = data.suikaLevel;
+  let size = data.cakeSize;
+  // Two people sharing the device keep no scores.
+  let rival: LandLevel = data.landRival === 'friend' ? 'novice' : data.landRival;
   let all = false;
   const tab = (key: string, label: string) => `<button data-tab="${key}" type="button">${label}</button>`;
   show(`
     <main class="ranking">
       <button class="quit" type="button">${t.back}</button>
       <h1>${t.ranking}</h1>
-      <div class="tabs">${tab('pop', t.tabs.pop)}${tab('suika', t.tabs.suika)}${tab('quiz', t.tabs.quiz)}</div>
-      <div class="tables">
+      <div class="tabs">${modes.map((m) => tab(m, t.tabs[m])).join('')}</div>
+      <div class="tables" data-of="suika">
         <div class="tabs">${STAGE_KEYS.map((s) => tab(s, t.stages[s])).join('')}</div>
         <div class="tabs">${LEVELS.map((l) => tab(l, t.levels[l])).join('')}</div>
       </div>
+      <div class="tables" data-of="cake"><div class="tabs">${CAKE_SIZES.map((s) => tab(s, t.cakeSizes[s])).join('')}</div></div>
+      <div class="tables" data-of="land"><div class="tabs">${LAND_LEVELS.map((l) => tab(l, t.landRivals[l])).join('')}</div></div>
       ${players.length > 1 ? `<div class="tabs">${tab('mine', t.mine)}${tab('all', t.everyone)}</div>` : ''}
       <ol class="ranks"></ol>
     </main>`);
   const render = () => {
-    const table = mode === 'suika' ? suikaTable(stage, level) : mode;
-    $('.tables').hidden = mode !== 'suika';
+    const table = mode === 'suika' ? suikaTable(stage, level) : mode === 'cake' ? cakeTable(size) : mode === 'land' ? landTable(rival) : mode;
+    for (const el of app.querySelectorAll<HTMLElement>('.tables')) el.hidden = el.dataset.of !== mode;
     const rows = all ? everyone(players, table) : me.tops[table].map((r) => ({ ...r, player: me }));
     $('.ranks').innerHTML = Array.from({ length: RANKS }, (_, i) => {
       const row = rows[i];
@@ -72,15 +80,17 @@ export function showRanking(exit: () => void): void {
     }).join('');
     for (const button of app.querySelectorAll<HTMLElement>('[data-tab]')) {
       const key = button.dataset.tab;
-      button.setAttribute('aria-pressed', String([mode, stage, level, all ? 'all' : 'mine'].includes(key!)));
+      button.setAttribute('aria-pressed', String([mode, stage, level, size, rival, all ? 'all' : 'mine'].includes(key!)));
     }
   };
   for (const button of app.querySelectorAll<HTMLElement>('[data-tab]')) {
     button.onclick = () => {
       const key = button.dataset.tab;
-      if (key === 'pop' || key === 'quiz' || key === 'suika') mode = key;
+      if (modes.includes(key as typeof mode)) mode = key as typeof mode;
       else if (STAGE_KEYS.includes(key as Stage)) stage = key as Stage;
       else if (LEVELS.includes(key as Level)) level = key as Level;
+      else if (CAKE_SIZES.includes(key as CakeSize)) size = key as CakeSize;
+      else if (LAND_LEVELS.includes(key as LandLevel)) rival = key as LandLevel;
       else all = key === 'all';
       render();
     };

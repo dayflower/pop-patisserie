@@ -1,5 +1,7 @@
 // The file that carries all progress to another device or address. No DOM, so it can be tested.
+import { CAKE_SIZES } from './cake.ts';
 import { isLang, type Lang } from './i18n.ts';
+import { LAND_RIVALS } from './land.ts';
 import { completeSave, type Player, type Roster, type Save } from './storage.ts';
 import { LEVELS, STAGE_KEYS } from './suika.ts';
 
@@ -68,6 +70,8 @@ const SAVE_CHECKS: Record<keyof Save, Check> = {
   tops: mapOf(listOf(shape({ score: isAmount, t: orNull(isTime) }))),
   suikaStage: oneOf(STAGE_KEYS),
   suikaLevel: oneOf(LEVELS),
+  cakeSize: oneOf(CAKE_SIZES),
+  landRival: oneOf(LAND_RIVALS),
   album: shape({ open: listOf(shape({ id: isText, filled: isCount })), done: listOf(isText) }),
 };
 const isSave = shape(SAVE_CHECKS);
