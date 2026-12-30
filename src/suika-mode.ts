@@ -284,7 +284,7 @@ function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => voi
     ctx.stroke();
     ctx.drawImage(look.sweet.image, -36, -92, 72, 72);
     ctx.fillStyle = '#4a2238';
-    ctx.font = `700 ${piece.label.length > 2 ? 90 : 104}px 'Fredoka Variable', sans-serif`;
+    ctx.font = `700 ${piece.label.length > 2 ? 90 : 104}px 'Fredoka', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(piece.label, 0, 30, 176);

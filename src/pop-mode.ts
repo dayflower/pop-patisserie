@@ -251,7 +251,7 @@ export function playPop(exit: () => void, earn: () => void): void {
     // Browsers misplace glyphs at sub-pixel font sizes, so set a normal size and scale down.
     ctx.translate(0, r * 0.38);
     ctx.scale(r / 100, r / 100);
-    ctx.font = "700 104px 'Fredoka Variable', sans-serif";
+    ctx.font = "700 104px 'Fredoka', sans-serif";
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(b.value), 0, 0);
