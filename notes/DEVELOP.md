@@ -59,3 +59,12 @@ Other characters in player names use a font of the device.
 ## Icons
 
 The app icons in `public/` are drawn by `scripts/icons.mjs`.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs the tests and the build on pull requests and on pushes to `main`. Its Node version
+follows the `Dockerfile`, so change both together.
+
+`.github/workflows/actions.lock` pins the actions to exact commits. Do not edit it by hand: after changing any `uses:`,
+run `gh actions-lock` and commit the result. It is an extension of the GitHub CLI:
+`gh extension install github/gh-actions-lock`.
