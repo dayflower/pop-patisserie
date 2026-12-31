@@ -113,7 +113,7 @@ use `Export` at the bottom of the page for parents, then `Import` in the new pla
 
 ## Development
 
-The design rules, the map of the source files and the scripts are in [notes/DEVELOP.md](notes/DEVELOP.md).
+The design rules, the map of the source files and the scripts are in [docs/DEVELOP.md](docs/DEVELOP.md).
 
 ## License
 

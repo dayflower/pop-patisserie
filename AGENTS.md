@@ -3,9 +3,9 @@
 Pop Pâtisserie is a browser game that builds recall speed for the multiplication tables.
 Vanilla TypeScript and Vite: no UI framework, no backend.
 
-Read [README.md](README.md) and [notes/DEVELOP.md](notes/DEVELOP.md) before changing anything. The **Design rules** in
-`notes/DEVELOP.md` are requirements, not background, and its **Code** section maps the source files. Update `README.md`
-when modes or rules of play change, and `notes/DEVELOP.md` when files or design rules change.
+Read [README.md](README.md) and [docs/DEVELOP.md](docs/DEVELOP.md) before changing anything. The **Design rules** in
+`docs/DEVELOP.md` are requirements, not background, and its **Code** section maps the source files. Update `README.md`
+when modes or rules of play change, and `docs/DEVELOP.md` when files or design rules change.
 
 ## Commands
 
