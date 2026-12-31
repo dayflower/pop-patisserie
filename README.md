@@ -5,6 +5,8 @@ a jar to cutting cakes, train quick recall of the tables. Prototype.
 
 Play it at https://dayflower.github.io/pop-patisserie/.
 
+![Four scenes from the game: popping sweets, merging sweets, cutting a cake, and a town of sweets at night](docs/screenshot.png)
+
 ## Run
 
 ```sh
@@ -111,7 +113,7 @@ use `Export` at the bottom of the page for parents, then `Import` in the new pla
 
 ## Development
 
-The design rules, the map of the source files and the scripts are in [notes/DEVELOP.md](notes/DEVELOP.md).
+The design rules, the map of the source files and the scripts are in [docs/DEVELOP.md](docs/DEVELOP.md).
 
 ## License
 
