@@ -45,9 +45,10 @@ const ja = {
   missing: '？に入るのは？',
   retryDone: 'リベンジ成功！ とくべつな家！',
   retryPraise: 'REVENGE!!',
+  perfect: 'パーフェクト！',
   close: 'おしい！',
   closeRetry: 'おしい！ あとでリベンジできるよ',
-  quizBest: (combo: number, goal: string): string => `最高 ${combo} COMBO${goal && ` ・ ${goal}`}`,
+  quizBest: (correct: number, total: number, combo: number, goal: string): string => `正解 ${correct}/${total} ・ 最高 ${combo} COMBO${goal && ` ・ ${goal}`}`,
   earned: (n: number, record: boolean, total: number): string => `+${n}枚 ゲット！${record ? '（ベスト +1）' : ''} いま ${total}枚`,
 
   // Pop puzzle
@@ -99,7 +100,6 @@ const ja = {
   rightSize: (h: number, w: number): string => `${h}×${w}=${h * w}！`,
   tookBack: 'もとに もどしたよ',
   cakeDone: 'できあがり！',
-  cakePerfect: 'パーフェクト！',
   cakesPerfect: (n: number): string => (n ? `パーフェクトな ケーキ ${n}つ！` : ''),
   hintButton: 'ヒント',
   undo: '1つ もどす',
@@ -250,9 +250,10 @@ const en: Messages = {
   missing: 'What goes in the ? box?',
   retryDone: 'You got it! A special house!',
   retryPraise: 'COMEBACK!!',
+  perfect: 'PERFECT!',
   close: 'So close!',
   closeRetry: 'So close! Try again later',
-  quizBest: (combo, goal) => `Best ${combo} COMBO${goal && ` · ${goal}`}`,
+  quizBest: (correct, total, combo, goal) => `${correct}/${total} right · Best ${combo} COMBO${goal && ` · ${goal}`}`,
   earned: (n, record, total) => `+${count(n, 'coin')}!${record ? ' (Best +1)' : ''} Now you have ${total}`,
 
   lessons: (moves, refund) => [
@@ -301,7 +302,6 @@ const en: Messages = {
   rightSize: (h, w) => `${h}×${w}=${h * w}!`,
   tookBack: 'Put back together',
   cakeDone: 'All cut!',
-  cakePerfect: 'PERFECT!',
   cakesPerfect: (n) => (n ? `Perfect cakes: ${n}!` : ''),
   hintButton: 'Hint',
   undo: 'Undo',

@@ -6,13 +6,14 @@ How to play and run the game is in the [README](../README.md). Commands, constra
 ## Design rules
 
 - The player already knows the facts but recalls them slowly, so the goal is speed of recall.
-- Never show the player times, countdowns, scores out of 20, or school vocabulary.
+- Never show the player times, countdowns, or school vocabulary. The number of right answers (`19/20`) appears only on the
+  result screen of the 20 questions, without comment on the misses.
 - One tap per answer, or one drag where the answer is a shape. Wrong choices are believable mistakes, so guessing is a poor strategy.
 - Facts that have become fast are sometimes asked as a missing factor (`7 × ? = 56`), at most five per round.
 - A miss costs nothing permanent: show the answer, bring the question back later, and reward the comeback.
 - Faster answers earn fancier sweets or buildings, relative to the player's own usual pace.
 - Build tension, then release it, several times a round: a garland lights up until the fireworks go off, and
-  every 20-question round ends with them.
+  every 20-question round ends with them. A round without a miss adds a short finale, but no points.
 - Scenery reacts to answers and stays calm behind the question and the choices.
 - Scores only go up. The result screen compares them only with the player's own; other players' scores appear
   only when the player opens the ranking page and asks for everyone's.

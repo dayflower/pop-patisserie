@@ -60,7 +60,8 @@ The build uses relative paths, so `dist/` can be served from any folder.
   two people keep no score. Each game costs one coin.
 - **20 Questions**: a fixed-length round played in front of a growing town. Each correct answer
   adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves
-  on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. Finishing it always earns three coins, whatever the
+  on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. The result shows
+  how many answers were right, and a round without a miss ends in a finale of its own, for no extra points. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
 The title screen shows the five modes, each with the coins it costs or earns. The four that cost coins have equal
