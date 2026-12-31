@@ -151,6 +151,13 @@ export class Sound {
     [0, 2, 3, 5, 7, 8, 10].forEach((s, i) => this.tone(pitch(s), i * 0.055, 0.45, 0.25));
   }
 
+  /** For a perfect round: a run up to a long, full chord. */
+  fanfare(): void {
+    [0, 0, 0, 2, 3, 5].forEach((s, i) => this.tone(pitch(s + 2), i * 0.12, 0.3, 0.26));
+    [0, 2, 3, 5, 7, 10].forEach((s) => this.tone(pitch(s), 0.78, 1.3, 0.17));
+    this.tone(130.81, 0.78, 1.2, 0.4);
+  }
+
   finish(): void {
     [0, 2, 4, 5].forEach((s, i) => this.tone(pitch(s), i * 0.11, 0.7, 0.28));
   }

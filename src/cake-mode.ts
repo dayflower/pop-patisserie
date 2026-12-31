@@ -172,7 +172,7 @@ function playCake(size: CakeSize, exit: () => void, earn: () => void): void {
     cursor &&= { x: 0, y: 0 };
     const at = toPage(game.side / 2, game.side / 2);
     say(t.cakeDone);
-    praise(perfect ? t.cakePerfect : t.cakeDone, true);
+    praise(perfect ? t.perfect : t.cakeDone, true);
     floatText(`+${bonus.toLocaleString()}`, at.x, at.y + 70, true);
     front.burst(at.x, at.y, PARTY, perfect ? 200 : 90, perfect ? 1400 : 900);
     svg.classList.add('done');

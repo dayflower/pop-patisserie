@@ -192,6 +192,23 @@ export class Town {
     }
   }
 
+  /** The buildings jump one after another, from left to right and back, within `ms`. */
+  parade(ms: number): void {
+    if (calmMotion.matches) return;
+    const lots = [...this.el.children]
+      .map((lot) => ({ lot, x: lot.getBoundingClientRect().x }))
+      .sort((a, b) => a.x - b.x)
+      .map(({ lot }) => lot);
+    const jump = 420;
+    const step = (ms - jump) / (lots.length * 2);
+    [...lots, ...[...lots].reverse()].forEach((lot, i) => {
+      lot.firstElementChild!.animate(
+        [{ transform: 'none' }, { transform: 'translateY(-30%) scale(.94, 1.08)' }, { transform: 'scale(1.1, .88)', offset: 0.75 }, { transform: 'none' }],
+        { duration: jump, delay: i * step, easing: 'ease-out' },
+      );
+    });
+  }
+
   /** Remove the sky from the page. `el` stays usable as a picture of the finished town. */
   leave(): void {
     this.observer.disconnect();

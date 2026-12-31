@@ -4,8 +4,8 @@ import { showCake } from './cake-mode.ts';
 import { CAKE_COST } from './cake.ts';
 import { calmMotion } from './fx.ts';
 import {
-  answerOf, boomPoints, choicesFor, createRound, factKey, FEVER_COMBO, GARLAND_LENGTH, holeChoicesFor, lightsFor, multiplier, nextCombo, personalPace,
-  pointsFor, reactionTime, recordAnswer, scheduleRetry, skyAfter, tierFor, type Question, type Tier,
+  answerOf, boomPoints, choicesFor, createRound, factKey, FEVER_COMBO, GARLAND_LENGTH, holeChoicesFor, isPerfect, lightsFor, multiplier, nextCombo, personalPace,
+  pointsFor, reactionTime, recordAnswer, ROUND_LENGTH, scheduleRetry, skyAfter, tierFor, type Question, type Tier,
 } from './game.ts';
 import { lang, playerName, t } from './i18n.ts';
 import { showLand } from './land-mode.ts';
@@ -31,9 +31,14 @@ const NEXT_DELAY = 260;
 const MISS_DELAY = 1700;
 const FUSE = 380;
 const BOOM_DELAY = 1250;
+/** The finale of a perfect round, once the last blast has faded. */
+const FINALE_DELAY = 1400;
+const FINALE = 2000;
 const PRAISE = { cookie: 'NICE!', macaron: 'GREAT!', cake: 'EXCELLENT!' };
 /** Colours of the shells in one volley, outermost ring first. */
 const SHELLS = [['#ffcc4d', '#ffffff', '#ff7fa6'], ['#ff7fa6', '#fff3b0', '#ffffff'], ['#a57be0', '#ffffff', '#ffcc4d'], ['#6cd0c4', '#ffffff', '#ff7fa6'], ['#ff9d2e', '#fff3b0', '#e2264d']];
+
+const CROWN = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 21L1 6l8 6 7-10 7 10 8-6-2 15z" fill="#ffcc4d" stroke="#4a2238" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 /** Opens the 20 questions instead when there are too few coins left. */
 const startPop = () => playPop(showTitle, play);
@@ -309,7 +314,7 @@ function play(): void {
     el.animate([...frames, { transform: 'none' }], { duration });
   };
 
-  const praise = (text: string, big = false) => {
+  const praise = (text: string, big = false, duration = big ? 1000 : 620) => {
     const el = $('.praise');
     el.textContent = text;
     el.classList.toggle('big', big);
@@ -320,7 +325,7 @@ function play(): void {
         { transform: 'translate(-50%, -50%) scale(1) rotate(-5deg)', opacity: 1, offset: 0.75 },
         { transform: 'translate(-50%, -50%) scale(1.1) rotate(-5deg)', opacity: 0 },
       ],
-      { duration: big ? 1000 : 620, easing: 'ease-out' },
+      { duration, easing: 'ease-out' },
     );
   };
 
@@ -380,6 +385,22 @@ function play(): void {
     }, FUSE));
   };
 
+  /** The town is complete without a single miss: shells from both sides while the buildings jump in turn. */
+  const finale = () => {
+    const box = scene.getBoundingClientRect();
+    const radius = Math.min(innerWidth, innerHeight) * 0.3;
+    sound.fanfare();
+    praise(t.perfect, true, FINALE);
+    town.parade(FINALE - 200);
+    [0.12, 0.88, 0.3, 0.7, 0.1, 0.9].forEach((at, i) => {
+      const x = box.x + box.width * at;
+      const y = Math.max(60, box.y + box.height * (i % 4 < 2 ? 0.3 : 0.05));
+      const delay = i * 200;
+      front.rocket(at < 0.5 ? 0 : innerWidth, box.bottom, x, y, (FUSE + delay) / 1000);
+      blasts.push(window.setTimeout(() => front.firework(x, y, SHELLS[i % SHELLS.length], radius), FUSE + delay));
+    });
+  };
+
   const judge = (value: number, source: HTMLElement) => {
     locked = true;
     const q = current();
@@ -411,7 +432,10 @@ function play(): void {
       // The round always ends with a blast, even if some lights are still off.
       if (filled >= GARLAND_LENGTH || index === round.length - 1) {
         boom();
-        advance(BOOM_DELAY);
+        if (isPerfect(town.size)) {
+          blasts.push(window.setTimeout(finale, FINALE_DELAY));
+          advance(FINALE_DELAY + FINALE);
+        } else advance(BOOM_DELAY);
       } else {
         advance(q.retry ? 800 : NEXT_DELAY);
       }
@@ -489,6 +513,7 @@ function play(): void {
 function showResult(town: Town, bestCombo: number, score: number): void {
   renewGround();
   const { record, ranked, heading, goal, podium } = rankResult('quiz', score);
+  const perfect = isPerfect(town.size);
   const earned = QUIZ_COINS + (record ? RECORD_COINS : 0);
   data.coins += earned;
   save();
@@ -496,8 +521,8 @@ function showResult(town: Town, bestCombo: number, score: number): void {
     <main class="result">
       <h2>${heading}</h2>
       <p class="total">0</p>
-      <div class="showcase" aria-hidden="true"></div>
-      <p class="best">${t.quizBest(bestCombo, goal)}</p>
+      <div class="showcase" aria-hidden="true">${perfect ? `<p class="ribbon">${CROWN}${t.perfect}</p>` : ''}</div>
+      <p class="best">${t.quizBest(town.size, ROUND_LENGTH, bestCombo, goal)}</p>
       ${podium}
       <p class="purse earned"><i class="coin" aria-hidden="true"></i>${t.earned(earned, record, data.coins)}</p>
       <div class="actions">

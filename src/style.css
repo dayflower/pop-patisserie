@@ -348,6 +348,24 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .showcase .town { padding: 0 8px 8px; background: radial-gradient(130% 70% at 45% 100%, var(--hill) 99%, transparent), linear-gradient(var(--sky-top), var(--sky-low)); }
 .showcase .lot { translate: 0 -8px; }
 .showcase .lot svg { animation: place .3s calc(.45s + var(--i, 0) * 55ms) backwards ease-out; }
+/* On the picture of a town built without a miss. */
+.ribbon {
+  position: absolute;
+  top: 6px; left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  padding: .15em .8em;
+  border-radius: 99px;
+  background: var(--berry-deep);
+  color: #fff;
+  font-size: clamp(16px, 3vh, 26px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ribbon svg { height: 1em; }
 @keyframes place {
   from { transform: translateY(-40px) scale(.3); opacity: 0; }
   60% { transform: scale(1.2); opacity: 1; }

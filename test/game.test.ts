@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  answerOf, boomPoints, choicesFor, createRound, factKey, holeChoicesFor, nextCombo, personalPace, pointsFor, reactionTime,
+  answerOf, boomPoints, choicesFor, createRound, factKey, holeChoicesFor, isPerfect, nextCombo, personalPace, pointsFor, reactionTime,
   recordAnswer, ROUND_LENGTH, scheduleRetry, lightsFor, skyAfter, tierFor, type Stats,
 } from '../src/game.ts';
 
@@ -158,4 +158,11 @@ test('missing-factor choices are four distinct one-digit numbers', () => {
 
 test('each blast moves the sky on, and it stays at the last one', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map(skyAfter), [0, 1, 2, 3, 4, 4, 4]);
+});
+
+test('only a round without a miss is perfect, even after a comeback', () => {
+  assert.equal(isPerfect(20), true);
+  const round = createRound({});
+  assert.equal(scheduleRetry(round, 0), true);
+  assert.equal(isPerfect(round.length - 1), false);
 });

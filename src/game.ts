@@ -20,6 +20,9 @@ export interface Question {
   hole: boolean;
 }
 
+/** Every question right the first time. A retry takes the place of another question, so a comeback never adds up to this. */
+export const isPerfect = (correct: number): boolean => correct === ROUND_LENGTH;
+
 export const answerOf = (q: Question): number => (q.hole ? q.b : q.a * q.b);
 
 export interface FactStats {
