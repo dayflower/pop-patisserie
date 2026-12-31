@@ -65,6 +65,9 @@ The app icons in `public/` are drawn by `scripts/icons.mjs`.
 `.github/workflows/ci.yml` runs the tests and the build on pull requests and on pushes to `main`. Its Node version
 follows the `Dockerfile`, so change both together.
 
+On pushes to `main`, once the tests and the build pass, the same workflow publishes that `dist/` to GitHub Pages at
+https://dayflower.github.io/pop-patisserie/. The repository's Pages source must be set to GitHub Actions.
+
 `.github/workflows/actions.lock` pins the actions to exact commits. Do not edit it by hand: after changing any `uses:`,
 run `gh actions-lock` and commit the result. It is an extension of the GitHub CLI:
 `gh extension install github/gh-actions-lock`.

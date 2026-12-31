@@ -3,6 +3,8 @@
 A browser game for building multiplication-table fluency, set in a world of sweets. Five modes, from popping sweets in
 a jar to cutting cakes, train quick recall of the tables. Prototype.
 
+Play it at https://dayflower.github.io/pop-patisserie/.
+
 ## Run
 
 ```sh
