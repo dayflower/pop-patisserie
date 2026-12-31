@@ -5,6 +5,8 @@ a jar to cutting cakes, train quick recall of the tables. Prototype.
 
 Play it at https://dayflower.github.io/pop-patisserie/.
 
+![Four scenes from the game: popping sweets, merging sweets, cutting a cake, and a town of sweets at night](docs/screenshot.png)
+
 ## Run
 
 ```sh
