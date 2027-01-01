@@ -108,7 +108,7 @@ function showTitle(): void {
           <button class="secondary to-ranking" type="button">🏆 ${t.ranking}</button>
         </div>
       </div>
-      <p class="purse">${canPay ? coins(data.coins - daily) : t.needCoins(QUIZ_COINS)}</p>
+      <p class="purse${canPay ? '' : ' need'}"><span>${canPay ? coins(data.coins - (daily?.coins ?? 0)) : t.needCoins(QUIZ_COINS)}</span>${data.stamps > 1 ? ` <small>${t.daysInARow(data.stamps)}</small>` : ''}</p>
       <div class="title-foot">
         <button class="parents" type="button">${t.parentsHold}</button>
         <button class="lang" type="button" lang="${lang === 'ja' ? 'en' : 'ja'}">${t.switchTo}</button>
@@ -140,7 +140,7 @@ function showTitle(): void {
     if (!document.hidden && dailyDue(data)) showTitle();
   };
   document.addEventListener('visibilitychange', onReturn);
-  const stopGift = daily ? giveDaily(daily) : undefined;
+  const stopGift = daily ? giveDaily(daily.coins, daily.stamps) : undefined;
   screen.leave = () => {
     clearTimeout(hold);
     stopJiggling();

@@ -66,6 +66,7 @@ const SAVE_CHECKS: Record<keyof Save, Check> = {
   popStats: isStats,
   coins: isCount,
   dailyAt: orNull(isTime),
+  stamps: isCount,
   // Any mode, since old logs name one that was removed.
   log: listOf(shape({ t: isTime, mode: isText, correct: isCount, misses: isCount, ms: orNull(isAmount) })),
   tops: mapOf(listOf(shape({ score: isAmount, t: orNull(isTime) }))),

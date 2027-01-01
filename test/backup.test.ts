@@ -29,7 +29,7 @@ const sample = (): Progress => ({
   roster: { current: 3, players: [{ id: 1, name: 'はな', icon: 2 }, { id: 3, name: '<b>', icon: 0 }] },
   saves: {
     1: {
-      ...emptySave(), coins: 8, dailyAt: NOW, stats: { '7x8': { times: [1200, 900], misses: 1 } }, lastRound: ['7x8'],
+      ...emptySave(), coins: 8, dailyAt: NOW, stamps: 3, stats: { '7x8': { times: [1200, 900], misses: 1 } }, lastRound: ['7x8'],
       log: [{ t: NOW, mode: 'quiz', correct: 19, misses: 1, ms: 1100 }, { t: NOW, mode: 'suika', correct: 0, misses: 0, ms: null }],
       tops: { ...emptyTops(), quiz: [{ score: 700, t: null }] }, album: { open: [{ id: '1f370', filled: 16 }], done: ['1f36a'] },
     },
@@ -75,7 +75,7 @@ test('damaged parts are refused', () => {
     ['roster', null], ['roster.players', []], ['roster.players.0', null], ['roster.players.0.id', 3], ['roster.players.0.id', '1'],
     ['roster.players.0.name', ' '], ['roster.players.0.icon', -1], ['roster.players.0.icon', 'x'],
     ['saves', []], ['saves.3', undefined], ['saves.1', null],
-    ['saves.1.muted', 1], ['saves.1.coins', -1], ['saves.1.coins', '8'], ['saves.1.dailyAt', 'today'], ['saves.1.stats', []], ['saves.1.stats.7x8', { misses: 0 }],
+    ['saves.1.muted', 1], ['saves.1.coins', -1], ['saves.1.coins', '8'], ['saves.1.dailyAt', 'today'], ['saves.1.stamps', -1], ['saves.1.stats', []], ['saves.1.stats.7x8', { misses: 0 }],
     ['saves.1.popStats', null], ['saves.1.lastRound', 'x'], ['saves.1.log', {}], ['saves.1.log.0.t', 1e300], ['saves.1.log.0.ms', 'fast'],
     ['saves.1.tops.quiz', null], ['saves.1.tops.quiz.0', { score: 'high', t: null }],
     ['saves.1.suikaStage', 'toString'], ['saves.1.suikaLevel', 'x'], ['saves.1.cakeSize', 'huge'], ['saves.1.landRival', null], ['saves.1.album', { open: [] }], ['saves.1.album.open.0.filled', null],

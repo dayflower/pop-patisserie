@@ -40,8 +40,10 @@ export interface Save {
   popStats: Stats;
   /** Earned with 20 questions and once a day, spent on the other games. */
   coins: number;
-  /** When the latest coin of the day was given, in epoch milliseconds. */
+  /** When the latest coins of the day were given, in epoch milliseconds. */
   dailyAt: number | null;
+  /** Stamps on the current card, one for each day in a row. */
+  stamps: number;
   /** Finished games, for the page for parents. */
   log: LogEntry[];
   /** Best scores of each mode, highest first. */
@@ -59,7 +61,7 @@ export interface Save {
 export const emptySave = (): Save => ({
   muted: false, stats: {}, lastRound: [],
   popTaught: false, popStats: {},
-  coins: START_COINS, dailyAt: null, log: [], tops: emptyTops(),
+  coins: START_COINS, dailyAt: null, stamps: 0, log: [], tops: emptyTops(),
   suikaStage: 'mix', suikaLevel: 'easy', cakeSize: 'small', landRival: 'novice', album: emptyAlbum(),
 });
 
