@@ -66,6 +66,11 @@ The build uses relative paths, so `dist/` can be served from any folder.
   how many answers were right, and a round without a miss ends in a finale of its own, for no extra points. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
+The first time the title screen appears on a day, the player gets a stamp on a card of seven, and coins that fly into the
+purse when tapped: two for the third stamp, four for the seventh, and one for each of the others. The card is for days in a
+row: after a missed day it starts again from the first stamp, as it does when it is full. From the second day on, the title screen shows the
+days in a row beside the coins.
+
 The title screen shows the five modes, each with the coins it costs or earns. The four that cost coins have equal
 weight, two by two or in a row on wide screens; one that the player cannot afford stays in place but cannot be pressed. 20 Questions can always be played. The arrow keys choose, and Enter starts.
 Every few seconds one of the sweets at the top jiggles, or all of them in a wave, unless the device asks for reduced motion.

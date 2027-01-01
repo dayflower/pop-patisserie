@@ -17,7 +17,9 @@ How to play and run the game is in the [README](../README.md). Commands, constra
 - Scenery reacts to answers and stays calm behind the question and the choices.
 - Scores only go up. The result screen compares them only with the player's own; other players' scores appear
   only when the player opens the ranking page and asks for everyone's.
-- Surprises (golden questions) stay inside a round. No daily streaks, no loss for stopping.
+- Surprises (golden questions) stay inside a round. Nothing that was earned is ever taken away.
+- Coins for days in a row bring the player back every day, and a missed day openly starts the card again. This is the only
+  streak. The card says what tomorrow brings, and never comments on missed days.
 - Every finished game brings a picture closer, however it went. Its shape stays hidden until the dots reveal it.
 - 20-question rounds have a fixed number of questions, so a slow round still finishes.
 
@@ -29,6 +31,7 @@ How to play and run the game is in the [README](../README.md). Commands, constra
 - `src/suika.ts`, `src/suika-mode.ts`: rules (with physics of its own) and screens of sweet merge
 - `src/cake.ts`, `src/cake-mode.ts`: rules and screens of cake cutting
 - `src/land.ts`, `src/land-mode.ts`: rules (with the computer rivals) and screens of the chocolate box
+- `src/daily.ts`, `src/daily-coin.ts`: rules of the coins for days in a row, and handing them over on the title screen
 - `src/jar.ts`: jar shared by the two games with falling sweets
 - `src/coin-setup.ts`, `src/coin-result.ts`: screens before and after the games that cost coins
 - `src/pictures.ts`, `src/picture-data.ts`: rules and data of the dot pictures
