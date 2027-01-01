@@ -19,6 +19,10 @@ export const PERFECT_BONUS = 1000;
 /** Fewer cuts than this say too little about the player's pace in this game. */
 const MIN_CUTS = 3;
 const LONGEST_SIDE = 9;
+/** Share of cakes with one piece that is a single row. Rows are counted rather than recalled, so they stay a rare surprise. */
+export const ROW_CHANCE = 0.2;
+/** A row of two is seen at a glance. */
+const SHORTEST_ROW = 3;
 
 export interface Spot { x: number; y: number }
 export interface Rect extends Spot { w: number; h: number }
@@ -37,10 +41,24 @@ function squaresOf(r: Rect, side: number): number[] {
   return Array.from({ length: areaOf(r) }, (_, i) => (r.y + Math.floor(i / r.w)) * side + r.x + (i % r.w));
 }
 
-/** Fill the cake with pieces whose sides are all from 2 to 9. Returns null after a bad start. */
-function tile(side: number, rng: Rng): Rect[] | null {
+/** A single row or column somewhere on the cake. */
+function randomRow(side: number, rng: Rng): Rect {
+  const pick = (from: number, to: number) => from + Math.floor(rng() * (to - from + 1));
+  const length = pick(SHORTEST_ROW, Math.min(LONGEST_SIDE, side));
+  const along = pick(0, side - length);
+  const across = pick(0, side - 1);
+  return rng() < 0.5 ? { x: along, y: across, w: length, h: 1 } : { x: across, y: along, w: 1, h: length };
+}
+
+/** Fill the cake with pieces whose sides are all from 2 to 9, around a single row if asked. Returns null after a bad start. */
+function tile(side: number, withRow: boolean, rng: Rng): Rect[] | null {
   const used: boolean[] = Array(side * side).fill(false);
   const pieces: Rect[] = [];
+  if (withRow) {
+    const row = randomRow(side, rng);
+    for (const i of squaresOf(row, side)) used[i] = true;
+    pieces.push(row);
+  }
   // Ruling out a bad start can take seconds. Giving up and starting afresh is quicker.
   let budget = 300;
   const step = (): boolean => {
@@ -70,7 +88,8 @@ function tile(side: number, rng: Rng): Rect[] | null {
     }
     return false;
   };
-  return step() ? pieces : null;
+  // Hints follow this order, so the row must not always come first.
+  return step() ? pieces.sort((a, b) => a.y - b.y || a.x - b.x) : null;
 }
 
 /** Number of ways to cut the cake, counted up to `limit`. */
@@ -121,8 +140,10 @@ export function countCuts(side: number, clues: Clue[], limit = 2): number {
 
 /** A cake that can be cut in one way only, so that a careful player never has to guess. */
 export function makeCake(side: number, rng: Rng = Math.random): Cake {
+  // Decided once, since cakes with a row are thrown away at another rate than those without.
+  const withRow = rng() < ROW_CHANCE;
   for (;;) {
-    const answer = tile(side, rng);
+    const answer = tile(side, withRow, rng);
     if (!answer) continue;
     // Moving the numbers is often enough to leave a single way.
     for (let i = 0; i < 6; i++) {

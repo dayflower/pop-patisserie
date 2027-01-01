@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areaOf, CAKE_SIDES, CAKE_SIZES, CakeGame, CAKES, countCuts, covers, makeCake, overlaps, PERFECT_BONUS, rectBetween, type Rect } from '../src/cake.ts';
+import { areaOf, CAKE_SIDES, CAKE_SIZES, CakeGame, CAKES, countCuts, covers, makeCake, overlaps, PERFECT_BONUS, rectBetween, ROW_CHANCE, type Rect } from '../src/cake.ts';
 
 /** Repeatable random numbers. */
 function seeded(seed: number): () => number {
@@ -16,12 +16,22 @@ test('every cake is filled by table facts and can be cut in one way only', () =>
       const { answer, clues } = makeCake(side, rng);
       assert.equal(answer.reduce((sum, r) => sum + areaOf(r), 0), side ** 2);
       answer.forEach((r, k) => {
-        assert.ok(r.w >= 2 && r.h >= 2 && r.w <= 9 && r.h <= 9 && r.x + r.w <= side && r.y + r.h <= side);
+        assert.ok((Math.min(r.w, r.h) >= 2 || Math.max(r.w, r.h) >= 3) && r.w <= 9 && r.h <= 9 && r.x + r.w <= side && r.y + r.h <= side);
         assert.ok(answer.every((o, j) => j === k || !overlaps(o, r)));
         assert.deepEqual(clues.filter((c) => covers(r, c)).map((c) => c.value), [areaOf(r)]);
       });
+      assert.ok(answer.filter((r) => r.w === 1 || r.h === 1).length <= 1);
       assert.equal(countCuts(side, clues), 1);
     }
+  }
+});
+
+test('a few cakes have a single row', () => {
+  const rng = seeded(21);
+  for (const size of CAKE_SIZES) {
+    const rows = Array.from({ length: 300 }, () => makeCake(CAKE_SIDES[size], rng).answer.some((r) => r.w === 1 || r.h === 1));
+    const share = rows.filter(Boolean).length / rows.length;
+    assert.ok(Math.abs(share - ROW_CHANCE) < 0.08, `${size}: ${share}`);
   }
 });
 

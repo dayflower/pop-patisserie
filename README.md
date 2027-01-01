@@ -52,8 +52,8 @@ The build uses relative paths, so `dist/` can be served from any folder.
   hard one three numbers share them, so only the answer tells them apart. Each game costs two coins.
 - **Cake Cutter**: each number on a cake tells how many squares its piece has. Drag from corner to corner
   to cut the cake into rectangles with one number each. Knowing that 12 is 3×4 or 2×6 shows at once which pieces can fit. While
-  dragging, the sides are shown (`3×4`) but never the answer. Every cake can be cut in one way only, and no piece is
-  a single row. A game is three cakes, in one of three sizes. Right cuts in a row and cuts faster than usual in the same game score more; a wrong
+  dragging, the sides are shown (`3×4`) but never the answer. Every cake can be cut in one way only, and now and
+  then one piece of a cake is a single row, such as 1×5. A game is three cakes, in one of three sizes. Right cuts in a row and cuts faster than usual in the same game score more; a wrong
   size only ends the combo. A hint cuts one piece for few points, and a cake without hints and wrong sizes is perfect. Each game costs one coin.
 - **Choco Four**: the 36 answers of the tables fill a box. In turn, two sides change just one of
   two factors and take the square with the product; four in a row win. The factor that stays decides what the rival can take next, so knowing
