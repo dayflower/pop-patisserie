@@ -140,6 +140,25 @@ export type Turn =
   | { kind: 'taken' }
   | { kind: 'took'; by: Side; square: number };
 
+/** Games of two people in a row. Nothing of it is saved. */
+export class LandSeries {
+  wins: [number, number] = [0, 0];
+  draws = 0;
+  /** Who starts the next game. */
+  first: Side;
+
+  constructor(rng: Rng = Math.random) {
+    this.first = rng() < 0.5 ? 0 : 1;
+  }
+
+  /** Count a finished game. The sides take turns at starting, whoever won. */
+  record(winner: Side | null): void {
+    if (winner === null) this.draws++;
+    else this.wins[winner]++;
+    this.first = this.first ? 0 : 1;
+  }
+}
+
 interface Snapshot { position: Position; score: number; latest: number | null }
 
 export class LandGame {
@@ -156,9 +175,10 @@ export class LandGame {
   helped = false;
   private history: Snapshot[] = [];
 
-  constructor(rng: Rng = Math.random) {
+  /** `first` starts the game, or either side by chance. */
+  constructor(rng: Rng = Math.random, first?: Side) {
     const factor = () => 1 + Math.floor(rng() * MAX_FACTOR);
-    this.position = { owners: Array(ANSWERS.length).fill(null), factors: [factor(), factor()], turn: rng() < 0.5 ? 0 : 1 };
+    this.position = { owners: Array(ANSWERS.length).fill(null), factors: [factor(), factor()], turn: first ?? (rng() < 0.5 ? 0 : 1) };
   }
 
   play(row: Row, to: number): Turn {

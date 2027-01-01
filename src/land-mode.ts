@@ -1,16 +1,18 @@
 import { showCoinResult } from './coin-result.ts';
 import { showSetup } from './coin-setup.ts';
 import { t } from './i18n.ts';
-import { ANSWERS, chooseMove, LAND_COST, LAND_RIVALS, LandGame, landTable, type LandRival, type Row, type Side } from './land.ts';
+import { ANSWERS, chooseMove, LAND_COST, LAND_RIVALS, LandGame, LandSeries, landTable, type LandRival, type Row, type Side } from './land.ts';
 import { logGame } from './records.ts';
 import { SWEETS } from './sweets.ts';
-import { $, app, countUp, data, floatText, front, PARTY, praise, save, screen, shake, show, sound } from './ui.ts';
+import { $, app, countUp, data, floatText, front, PARTY, praise, renewGround, save, screen, shake, show, sound } from './ui.ts';
 
 /** Sweets of the two sides, different in shape and brightness as well as in colour. */
 const MARKS = [SWEETS[6], SWEETS[8]];
 /** Long enough to read the player's own formula before the computer answers. */
 const THINK_TIME = 1300;
 const END_DELAY = 2400;
+/** Before the buttons for the next game take the place of the numbers, so that a late tap hits none of them. */
+const REMATCH_DELAY = 1200;
 
 const mark = (side: Side): string => `<img src="${MARKS[side].src}" alt="">`;
 
@@ -34,14 +36,20 @@ export function showLand(exit: () => void, earn: () => void): void {
   });
 }
 
-function playLand(rival: LandRival, exit: () => void, earn: () => void): void {
-  if (data.coins < LAND_COST) {
+/** Two people play game after game, for no coins, no dots and no records of the current player. */
+export function showLandSeries(exit: () => void): void {
+  playLand('friend', exit, exit, new LandSeries());
+}
+
+/** With a `series` the game is free, and the next one starts from the same screen. */
+function playLand(rival: LandRival, exit: () => void, earn: () => void, series?: LandSeries): void {
+  if (!series && data.coins < LAND_COST) {
     earn();
     return;
   }
   const friend = rival === 'friend';
-  const game = new LandGame();
-  let paid = false;
+  const game = new LandGame(Math.random, series?.first);
+  let paid = series !== undefined;
   let misses = 0;
   /** Square of the current hint. */
   let aim: number | null = null;
@@ -63,7 +71,7 @@ function playLand(rival: LandRival, exit: () => void, earn: () => void): void {
           <button class="undo" type="button">${t.undo}</button>
         </div>
       </div>
-      ${friend ? '' : '<p class="score">0</p>'}
+      ${series ? '<p class="tally" role="img"></p>' : friend ? '' : '<p class="score">0</p>'}
       <button class="quit" type="button">${t.quit}</button>
     </main>`);
 
@@ -83,6 +91,14 @@ function playLand(rival: LandRival, exit: () => void, earn: () => void): void {
     else el.dataset.side = String(side);
   };
   const ask = () => say(`<b>${isMe(game.position.turn) ? t.yourTurn : t.turnOf(nameOf(game.position.turn))}</b>${waiting() ? t.thinking : t.moveOne}`);
+
+  const drawTally = () => {
+    if (!series) return;
+    const { wins, draws } = series;
+    const el = $('.tally');
+    el.setAttribute('aria-label', t.tally(wins[0], wins[1], draws));
+    el.innerHTML = `<span>${mark(0)}${wins[0]}<i>-</i>${wins[1]}${mark(1)}</span>${draws ? `<small>${t.draws(draws)}</small>` : ''}`;
+  };
 
   const draw = () => {
     const { owners, factors } = game.position;
@@ -112,10 +128,33 @@ function playLand(rival: LandRival, exit: () => void, earn: () => void): void {
     $<HTMLButtonElement>('.undo').disabled = locked || !game.canUndo(friend);
   };
 
+  /** The box stays in view, with the buttons in place of the numbers. */
+  const offerRematch = (series: LandSeries) => {
+    renewGround();
+    const pad = $('.pad');
+    pad.classList.add('over');
+    pad.insertAdjacentHTML('beforeend', `
+      <div class="actions">
+        <button class="primary" type="button">${t.again}</button>
+        <button class="secondary" type="button">${t.finishSeries}</button>
+      </div>`);
+    const again = () => playLand(rival, exit, earn, series);
+    $('.pad .primary').onclick = again;
+    $('.pad .secondary').onclick = exit;
+    screen.onKey = (key) => {
+      if (key === 'Enter' || key === ' ') again();
+    };
+  };
+
   const finish = () => {
     const { winner } = game;
-    data.log = logGame(data.log, 'land', 0, misses);
-    save();
+    if (series) {
+      series.record(winner);
+      drawTally();
+    } else {
+      data.log = logGame(data.log, 'land', 0, misses);
+      save();
+    }
     sound.stopMusic();
     const glad = winner !== null && (friend || winner === 0);
     say(winText(winner), winner);
@@ -124,6 +163,10 @@ function playLand(rival: LandRival, exit: () => void, earn: () => void): void {
       sound.boom(0.05, 3);
       front.burst(innerWidth / 2, innerHeight * 0.4, PARTY, 200, 1400);
     } else sound.finish();
+    if (series) {
+      timer = window.setTimeout(() => offerRematch(series), REMATCH_DELAY);
+      return;
+    }
     timer = window.setTimeout(() => {
       const again = () => playLand(rival, exit, earn);
       if (friend) showCoinResult({ heading: winText(winner) }, 0, '', 1, LAND_COST, again, exit);
@@ -218,6 +261,7 @@ function playLand(rival: LandRival, exit: () => void, earn: () => void): void {
   };
 
   ask();
+  drawTally();
   draw();
   sound.startMusic();
   think();

@@ -1,6 +1,7 @@
 import { editBackup } from './backup-panel.ts';
 import { activity, factSpeeds, speedChange, speedPoints, type Point, type Speed } from './records.ts';
 import { factKey } from './game.ts';
+import { showLandSeries } from './land-mode.ts';
 import { playerName, t } from './i18n.ts';
 import { addPlayer, emptySave, load, NAME_LENGTH, removePlayer, save as store, saveRoster, type Player, type Save } from './storage.ts';
 import { SWEETS } from './sweets.ts';
@@ -200,6 +201,11 @@ export function showRecords(exit: () => void, imported = false): void {
     <main class="records">
       <header><button class="back" type="button">${t.back}</button><h1>${t.parents}</h1></header>
       <section>
+        <h2>${t.series}</h2>
+        <p>${t.seriesHelp}</p>
+        <button class="to-series" type="button">${t.startSeries}</button>
+      </section>
+      <section>
         <h2>${t.players}</h2>
         <div class="roster"></div>
         <details><summary>${t.help}</summary><p class="caption">${t.playersHelp}</p><p class="caption">${t.eraseHelp}</p></details>
@@ -216,6 +222,7 @@ export function showRecords(exit: () => void, imported = false): void {
   addEventListener('resize', onResize);
   screen.leave = () => removeEventListener('resize', onResize);
   $('.back').onclick = exit;
+  $('.to-series').onclick = () => showLandSeries(() => showRecords(exit));
   editPlayers($('.roster'), (player) => {
     fitChart = drawReport($('.report'), player);
   });
