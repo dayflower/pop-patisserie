@@ -26,7 +26,7 @@ both portrait and landscape.
 
 - Node runs the tests by stripping types. Use `.ts` extensions in relative imports, `import type` or
   inline `type` for types, and no enums, namespaces or constructor parameter properties.
-- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `cake.ts`, `land.ts`, `daily.ts`, `pictures.ts` and `records.ts` free of DOM and storage access, including
+- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `cake.ts`, `land.ts`, `daily.ts`, `back-button.ts`, `pictures.ts` and `records.ts` free of DOM and storage access, including
   through their imports. Put new rules there, with tests, and leave screens to render them.
 - Randomness in rules goes through an injectable `rng` parameter defaulting to `Math.random`.
 - The game must work offline: load nothing from other sites. The build puts every file into the cache of the service
@@ -37,6 +37,7 @@ both portrait and landscape.
 
 - Render a screen with `show()` from `ui.ts`. It replaces the contents of `#app` and resets the handlers,
   so set `screen.onKey` and `screen.leave` *after* calling it.
+- Only the title screen passes `true` as the second argument of `show()`. It decides where the back button of the device leads.
 - `screen.leave` must stop everything the screen started: timers, animation frames, window listeners.
 - Support touch, mouse and keyboard in the game modes.
 - Respect `calmMotion` (`prefers-reduced-motion`) for shaking and similar effects.

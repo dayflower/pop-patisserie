@@ -1,5 +1,6 @@
 // Pieces shared by every screen.
 import { Sound } from './audio.ts';
+import { BackButton } from './back-button.ts';
 import type { Progress } from './backup.ts';
 import { calmMotion, Fx } from './fx.ts';
 import { detectLang, lang, playerName, setLang, t, type Lang } from './i18n.ts';
@@ -43,7 +44,14 @@ export const screen = {
   onKey: (_key: string): void => {},
   /** Tears down the current screen's timers. */
   leave: (): void => {},
+  /** Shows the title screen. Set once, and not reset by show(). */
+  home: (): void => {},
 };
+
+const backButton = new BackButton(history);
+addEventListener('popstate', () => {
+  if (backButton.popped()) screen.home();
+});
 
 addEventListener('pointerdown', () => sound.unlock(), true);
 // Safari on iOS may apply :active only when something listens for touches.
@@ -92,8 +100,10 @@ export function paintGround(name = 'mint'): void {
   document.querySelector('meta[name="theme-color"]')!.setAttribute('content', colour);
 }
 
-export function show(html: string): void {
+/** `title` is only for the title screen: from all others the back button of the device leads there. */
+export function show(html: string, title = false): void {
   screen.leave();
+  backButton.shown(title);
   screen.leave = () => {};
   screen.onKey = () => {};
   document.body.classList.remove('fever');

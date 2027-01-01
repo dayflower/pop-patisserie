@@ -114,7 +114,7 @@ function showTitle(): void {
         <button class="lang" type="button" lang="${lang === 'ja' ? 'en' : 'ja'}">${t.switchTo}</button>
       </div>
       ${roster.players.length > 1 ? `<button class="player" type="button" title="${t.changePlayer}">${playerLabel(currentPlayer())}${SWAP_ICON}</button>` : ''}
-    </main>`);
+    </main>`, true);
   paintGround(titleGround());
   // A long press keeps children from landing on a page about their speed by accident.
   let hold = 0;
@@ -565,5 +565,6 @@ function showResult(town: Town, bestCombo: number, score: number): void {
   };
 }
 
+screen.home = showTitle;
 showTitle();
 installOffline();

@@ -18,6 +18,9 @@ All modes can be played by touch, mouse or keyboard.
 The game is a web app that can be added to the home screen: `Share` → `Add to Home Screen` in Safari on iOS, or the install
 command in the menu of Chrome. Once opened, it also starts without a network.
 
+The back button or gesture of the device leads from any screen to the title screen, giving up a game like `Quit` does. On the title
+screen it leaves the game.
+
 A new version is downloaded in the background while the game is open, and appears the next time it starts.
 
 Progress belongs to the address of the site, and on iOS the app on the home screen does not share it with Safari either.
