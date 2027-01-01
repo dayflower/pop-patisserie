@@ -1,40 +1,27 @@
 # Pop Pâtisserie
 
 A browser game for building multiplication-table fluency, set in a world of sweets. Five modes, from popping sweets in
-a jar to cutting cakes, train quick recall of the tables. Prototype.
-
-Play it at https://dayflower.github.io/pop-patisserie/.
+a jar to cutting cakes, train quick recall of the tables.
 
 ![Four scenes from the game: popping sweets, merging sweets, cutting a cake, and a town of sweets at night](docs/screenshot.png)
 
-## Run
+## Play
 
-```sh
-npm install
-npm run dev      # Also reachable from a tablet on the same network
-npm run build    # Static files in dist/
-```
+**https://dayflower.github.io/pop-patisserie/**
 
-Or serve the production build with Docker at http://localhost:8080:
-
-```sh
-docker compose up -d --build
-```
-
+Open this page in the browser of a phone, tablet or computer: the game is free and needs no account or installation. It can also be
+[added to the home screen](#install-and-play-offline) and played offline.
 All modes can be played by touch, mouse or keyboard.
 
 ## Install and play offline
 
 The game is a web app that can be added to the home screen: `Share` → `Add to Home Screen` in Safari on iOS, or the install
-command in the menu of Chrome. Once opened, it also starts without a network. This needs the production build over HTTPS;
-only `localhost` works without. Over plain HTTP the game is playable, but only online.
+command in the menu of Chrome. Once opened, it also starts without a network.
 
 A new version is downloaded in the background while the game is open, and appears the next time it starts.
 
 Progress belongs to the address of the site, and on iOS the app on the home screen does not share it with Safari either.
 Export it before moving and import it afterwards, on the page for parents.
-
-The build uses relative paths, so `dist/` can be served from any folder.
 
 ## Modes
 
@@ -59,7 +46,8 @@ The build uses relative paths, so `dist/` can be served from any folder.
   two factors and take the square with the product; four in a row win. The factor that stays decides what the rival can take next, so knowing
   the tables means seeing ahead. There are three computer rivals, or two people share the device. Choosing a taken square costs nothing. A
   hint names a good square but not its formula. A win scores more the sooner it comes, and half the bonus after a hint or taking a move back. Games of
-  two people keep no score. Each game costs one coin.
+  two people keep no score. Each game costs one coin. The rules are based on the Product Game, a classic of
+  maths lessons.
 - **20 Questions**: a fixed-length round played in front of a growing town. Each correct answer
   adds a building and lights a garland; when the garland is full, fireworks go off and the time of day moves
   on, from morning to a festival night. A miss leaves a sprout, which the comeback turns into a landmark. The result shows
@@ -117,6 +105,25 @@ use `Export` at the bottom of the page for parents, then `Import` in the new pla
 - Import replaces all progress on the device, after showing when the file was exported and who is in it.
 - Damaged files, other files and files of a newer format version are refused, and a failed save is rolled back.
   Files with older saves are filled in like older saves on the device.
+
+## Run
+
+Needs Node.js 24, the version that CI and the Docker build use.
+
+```sh
+npm install
+npm run dev      # Also reachable from a tablet on the same network
+npm run build    # Static files in dist/
+```
+
+Or serve the production build with Docker at http://localhost:8080:
+
+```sh
+docker compose up -d --build
+```
+
+The build uses relative paths, so `dist/` can be served from any folder. Installing the game and playing offline need the
+production build over HTTPS; only `localhost` works without. Over plain HTTP the game is playable, but only online.
 
 ## Development
 
