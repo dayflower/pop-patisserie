@@ -46,6 +46,8 @@ export const screen = {
 };
 
 addEventListener('pointerdown', () => sound.unlock(), true);
+// Safari on iOS may apply :active only when something listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
 addEventListener('keydown', (e) => {
   sound.unlock();
   if ((e.repeat && !e.key.startsWith('Arrow')) || e.ctrlKey || e.metaKey || e.altKey) return;

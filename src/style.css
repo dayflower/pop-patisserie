@@ -49,6 +49,9 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
+/* Pressed look of flat buttons; raised ones sink instead. Nothing moves here, so that a press near the edge stays on the button.
+   The answers of the quiz show their own result on press. :where() lets every other rule win. */
+button:where(:active:enabled:not(.choices *)) { box-shadow: inset 0 3px 0 rgb(74 34 56 / .3); filter: brightness(.92); }
 button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
 
 .mute, .quit {
@@ -100,7 +103,7 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
   padding: 0 20px 0 14px;
   border-radius: 34px;
   background: var(--paper);
-  box-shadow: 0 7px 0 var(--key-shadow);
+  box-shadow: 0 7px 0 var(--mode-deep, var(--key-shadow));
   font-size: 24px;
   font-weight: 600;
   white-space: nowrap;
@@ -110,7 +113,7 @@ button:focus-visible { outline: 4px solid #2f6fd0; outline-offset: 3px; }
 .mode span { flex: 1; text-align: left; }
 .mode b { font-size: .85em; font-weight: 600; }
 .mode b .coin { margin-left: .1em; }
-.tiles .mode, .mode.lead { color: #fff; box-shadow: 0 7px 0 var(--mode-deep); }
+.tiles .mode, .mode.lead { color: #fff; }
 .pop-start, .mode.lead { --mode-deep: var(--berry-deep); background: var(--berry); }
 .to-suika { --mode-deep: #55298a; background: #7c45bd; }
 .to-cake { --mode-deep: #7d3d00; background: #b35a00; }
@@ -433,6 +436,8 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .tables:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tabs { display: flex; padding: 4px; border-radius: 26px; background: rgb(255 255 255 / .55); }
 .tabs button { min-height: 44px; padding: 0 clamp(12px, 4vw, 26px); border-radius: 22px; background: none; font-size: 17px; font-weight: 600; white-space: nowrap; }
+/* Without a background of its own, an unselected tab would show no more than the edge of the pressed look. */
+.tabs button:active:not([aria-pressed=true]) { background: rgb(74 34 56 / .14); }
 .tabs [aria-pressed=true] { background: var(--berry); color: #fff; }
 .ranks { list-style: none; padding: 6px 10px; width: min(100%, 560px); border-radius: 26px; background: var(--paper); box-shadow: 0 8px 0 var(--key-shadow); }
 .ranks li {
@@ -707,6 +712,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .pad .tools { margin-top: 12px; }
 .keys { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; border-radius: 14px; }
 .keys button { min-height: 50px; padding: 0; border-radius: 13px; background: var(--paper); box-shadow: 0 5px 0 var(--key-shadow); font-size: 22px; font-weight: 600; }
+.keys button:active:enabled:not([aria-pressed=true]) { transform: translateY(3px); box-shadow: 0 2px 0 var(--key-shadow); }
 .keys button:disabled { color: #4a2238; cursor: default; opacity: .6; }
 .keys [aria-pressed=true] { transform: translateY(4px); background: #ffcc4d; box-shadow: inset 0 0 0 4px #4a2238; }
 .keys [aria-pressed=true]:disabled { opacity: 1; }
@@ -846,6 +852,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   font-size: 19px;
   font-weight: 600;
 }
+.players .cards button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--key-shadow); }
 .players .cards button[aria-pressed='true'] { box-shadow: 0 0 0 5px var(--berry); }
 .players .cards img { width: 90px; height: 90px; }
 .players .cards span { max-width: 100%; }
