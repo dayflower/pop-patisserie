@@ -2,6 +2,8 @@ import './fonts.css';
 import './style.css';
 import { showCake } from './cake-mode.ts';
 import { CAKE_COST } from './cake.ts';
+import { giveDaily } from './daily-coin.ts';
+import { dailyDue, takeDaily } from './daily.ts';
 import { calmMotion } from './fx.ts';
 import {
   answerOf, boomPoints, choicesFor, createRound, factKey, FEVER_COMBO, GARLAND_LENGTH, holeChoicesFor, isPerfect, lightsFor, multiplier, nextCombo, personalPace,
@@ -81,6 +83,8 @@ function jiggleSweets(sweets: HTMLElement[]): () => void {
 }
 
 function showTitle(): void {
+  const daily = takeDaily(data);
+  if (daily) save();
   const coin = '<i class="coin"></i>';
   const canPay = data.coins >= Math.min(POP_COST, SUIKA_COST, CAKE_COST, LAND_COST);
   const paid = (cls: string, sweet: number, label: string, cost: number) =>
@@ -104,7 +108,7 @@ function showTitle(): void {
           <button class="secondary to-ranking" type="button">🏆 ${t.ranking}</button>
         </div>
       </div>
-      <p class="purse">${canPay ? coins(data.coins) : t.needCoins(QUIZ_COINS)}</p>
+      <p class="purse">${canPay ? coins(data.coins - daily) : t.needCoins(QUIZ_COINS)}</p>
       <div class="title-foot">
         <button class="parents" type="button">${t.parentsHold}</button>
         <button class="lang" type="button" lang="${lang === 'ja' ? 'en' : 'ja'}">${t.switchTo}</button>
@@ -131,9 +135,17 @@ function showTitle(): void {
     if (e.detail === 0) open();
   });
   const stopJiggling = jiggleSweets([...app.querySelectorAll<HTMLElement>('.title-sweets img')]);
+  // An app left open on the title screen may come back on another day.
+  const onReturn = () => {
+    if (!document.hidden && dailyDue(data)) showTitle();
+  };
+  document.addEventListener('visibilitychange', onReturn);
+  const stopGift = daily ? giveDaily(daily) : undefined;
   screen.leave = () => {
     clearTimeout(hold);
     stopJiggling();
+    stopGift?.();
+    document.removeEventListener('visibilitychange', onReturn);
   };
   if (roster.players.length > 1) {
     const player = $('.player');

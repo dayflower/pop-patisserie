@@ -18,6 +18,7 @@ How to play and run the game is in the [README](../README.md). Commands, constra
 - Scores only go up. The result screen compares them only with the player's own; other players' scores appear
   only when the player opens the ranking page and asks for everyone's.
 - Surprises (golden questions) stay inside a round. No daily streaks, no loss for stopping.
+- One coin a day is a small welcome, the same after any number of days away. Never count the days or mention missed ones.
 - Every finished game brings a picture closer, however it went. Its shape stays hidden until the dots reveal it.
 - 20-question rounds have a fixed number of questions, so a slow round still finishes.
 
@@ -29,6 +30,7 @@ How to play and run the game is in the [README](../README.md). Commands, constra
 - `src/suika.ts`, `src/suika-mode.ts`: rules (with physics of its own) and screens of sweet merge
 - `src/cake.ts`, `src/cake-mode.ts`: rules and screens of cake cutting
 - `src/land.ts`, `src/land-mode.ts`: rules (with the computer rivals) and screens of the chocolate box
+- `src/daily.ts`, `src/daily-coin.ts`: rule of the coin of the day, and handing it over on the title screen
 - `src/jar.ts`: jar shared by the two games with falling sweets
 - `src/coin-setup.ts`, `src/coin-result.ts`: screens before and after the games that cost coins
 - `src/pictures.ts`, `src/picture-data.ts`: rules and data of the dot pictures

@@ -66,6 +66,10 @@ The build uses relative paths, so `dist/` can be served from any folder.
   how many answers were right, and a round without a miss ends in a finale of its own, for no extra points. Finishing it always earns three coins, whatever the
   number of mistakes, plus one for a personal best. New players start with three coins.
 
+The first time the title screen appears on a day, the player also gets one coin: a large one that
+flies into the purse when tapped. Days away do not add up: after four days
+without playing it is still one coin.
+
 The title screen shows the five modes, each with the coins it costs or earns. The four that cost coins have equal
 weight, two by two or in a row on wide screens; one that the player cannot afford stays in place but cannot be pressed. 20 Questions can always be played. The arrow keys choose, and Enter starts.
 Every few seconds one of the sweets at the top jiggles, or all of them in a wave, unless the device asks for reduced motion.

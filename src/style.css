@@ -478,6 +478,40 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .purse { font-size: clamp(20px, 3.4vh, 28px); font-weight: 600; line-height: 1.3; text-align: center; }
 .purse.earned { font-size: clamp(16px, min(3.4vh, 5vw), 28px); padding: .2em .9em; border-radius: 1.4em; background: var(--paper); color: #4a2238; }
 .primary .coin { margin-left: .5em; }
+.coin.flying { position: fixed; z-index: 3; margin: 0; pointer-events: none; }
+
+/* The coin of the day, over the title screen */
+.gift {
+  position: fixed;
+  inset: 0;
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  padding: 16px;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-align: center;
+}
+.gift[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 4vh, 32px); }
+.gift::backdrop { background: rgb(74 34 56 / .72); }
+.gift-coin { font-size: min(44vw, 34vh, 220px); line-height: 1; }
+.gift-coin .coin { display: block; margin: 0; box-shadow: 0 0 .5em rgb(255 204 77 / .7); }
+.gift p { font-size: clamp(24px, 6vh, 40px); font-weight: 700; }
+.gift b { color: #ffcc4d; }
+@media (prefers-reduced-motion: no-preference) {
+  .gift-coin { animation: gift-drop .6s ease-out; }
+  .gift-coin .coin { animation: gift-spin .6s ease-out; }
+}
+@keyframes gift-drop {
+  0% { transform: translateY(-70vh); }
+  55% { transform: translateY(0); }
+  75% { transform: translateY(-12%); }
+  100% { transform: translateY(0); }
+}
+@keyframes gift-spin {
+  0%, 50% { transform: scaleX(1); }
+  25%, 75% { transform: scaleX(.1); }
+}
 
 /* Pop puzzle */
 .field { position: relative; min-height: 0; }
