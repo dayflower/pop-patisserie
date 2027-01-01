@@ -130,6 +130,10 @@ const ja = {
   landWon: (name: string): string => `${name}の 勝ち！`,
   landLost: (name: string): string => `${name}が 4つ ならべたよ。いい勝負！`,
   landDraw: 'ひきわけ！',
+  draws: (n: number): string => `ひきわけ ${n}`,
+  /** Read aloud in place of the score of games in a row. */
+  tally: (cake: number, choco: number, draws: number): string => `ケーキ ${cake}勝、チョコ ${choco}勝、ひきわけ ${draws}`,
+  finishSeries: 'おわる',
 
   // Pictures
   album: '絵の図かん',
@@ -157,6 +161,9 @@ const ja = {
 
   // Page for parents
   parents: 'おうちの人へ',
+  series: 'チョコじんとり 2人で対戦',
+  seriesHelp: '1つの画面で、続けて何回でも対戦できます。コインは使いません。絵のドットはもらえず、記録にも残りません。',
+  startSeries: '対戦をはじめる',
   speed: { fast: 'はやい', usual: 'ふつう', slow: 'ゆっくり', unknown: '記録なし' } as Record<Speed, string>,
   seconds: (s: string): string => `${s}秒`,
   recallSpeed: '思い出す速さ',
@@ -335,6 +342,9 @@ const en: Messages = {
   landWon: (name) => `${name} wins!`,
   landLost: (name) => `${name} got 4 in a row. Good game!`,
   landDraw: 'A draw!',
+  draws: (n) => count(n, 'draw'),
+  tally: (cake, choco, draws) => `Cake won ${cake}, Choco won ${choco}, ${count(draws, 'draw')}`,
+  finishSeries: 'Done',
 
   album: 'Pictures',
   toDots: 'Get your dots',
@@ -358,6 +368,9 @@ const en: Messages = {
   everyone: 'Everyone',
 
   parents: 'For parents',
+  series: 'Choco Four for 2 players',
+  seriesHelp: 'Play as many games in a row as you like on one screen. It takes no coins, gives no dots for pictures and is not recorded.',
+  startSeries: 'Start playing',
   speed: { fast: 'Fast', usual: 'Usual', slow: 'Slow', unknown: 'No data' },
   seconds: (s) => `${s} s`,
   recallSpeed: 'Recall speed',

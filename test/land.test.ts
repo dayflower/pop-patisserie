@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANSWERS, chooseMove, FREE_SQUARE, LAND_LEVELS, LandGame, lineThrough, movesOf, type LandLevel, type Position, type Side } from '../src/land.ts';
+import { ANSWERS, chooseMove, FREE_SQUARE, LAND_LEVELS, LandGame, LandSeries, lineThrough, movesOf, type LandLevel, type Position, type Side } from '../src/land.ts';
 
 /** Repeatable random numbers. */
 function seeded(seed: number): () => number {
@@ -119,4 +119,15 @@ test('stronger levels beat weaker ones', () => {
   };
   assert.ok(wins('chef', 'novice', 40) > 0.7);
   assert.ok(wins('master', 'chef', 20) > 0.7);
+});
+
+test('games in a row count wins and draws, and take turns at starting', () => {
+  const series = new LandSeries(() => 0);
+  const starts = ([0, 0, null, 1] as const).map((winner) => {
+    const { turn } = new LandGame(seeded(1), series.first).position;
+    series.record(winner);
+    return turn;
+  });
+  assert.deepEqual(starts, [0, 1, 0, 1]);
+  assert.deepEqual([series.wins, series.draws], [[2, 1], 1]);
 });

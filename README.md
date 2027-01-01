@@ -80,7 +80,9 @@ Every mode has a ranking. Sweet Merge has one for each stage and level, Cake Cut
 one for each computer rival. The result screen shows the player's own top three; the ranking page on the title
 screen shows the top five, either the player's own or those of everyone who plays on this device.
 
-The title screen also has a page for parents (long press `For parents`). It starts with the players, each
+The title screen also has a page for parents (long press `For parents`). At its top, two people can start Choco Four and play
+game after game on one screen. These games take no coins, add no dots and are not recorded. The sides take turns at
+starting, and the wins of both are counted until they leave. Below are the players, each
 of whom can be renamed, reset or removed. Choosing one shows their records below, without changing who is playing:
 recall speed over time from 20 Questions, slow facts and recent activity.
 At the bottom, progress can be exported and imported (see [Moving progress](#moving-progress)).
