@@ -806,9 +806,50 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .pad.over > :not(.actions) { visibility: hidden; }
 .pad > .actions { position: absolute; inset: 0; align-content: center; }
 .times { justify-self: center; font-size: 22px; line-height: 1.4; }
-.land-example { grid-template-columns: repeat(4, 62px); }
-.land-example .square { height: 52px; aspect-ratio: auto; font-size: 17px; }
-.land-example .square:last-child { box-shadow: 0 0 0 4px #ffcc4d; }
+/* The demo takes the height that the other parts of the screen leave. */
+.demo { --box: min(100vw - 120px, (100vh - 440px) * 1.18, 440px); display: grid; justify-items: center; gap: 8px; }
+.demo .formula { display: flex; align-items: center; gap: 10px; }
+.demo .formula > span { display: grid; gap: 5px; }
+/* Wide enough for the answer, so that nothing moves when it appears. */
+.demo .formula b { width: 58px; font-size: 22px; line-height: 1.1; }
+.minis { display: grid; grid-template-columns: repeat(9, 21px); gap: 3px; }
+.minis i { display: grid; place-items: center; box-sizing: border-box; height: 23px; border-radius: 6px; background: rgb(255 253 248 / .7); font-size: 13px; font-style: normal; font-weight: 600; line-height: 1; }
+.minis .on { background: #ffcc4d; box-shadow: inset 0 0 0 2px #4a2238; font-size: 16px; font-weight: 700; }
+.minis .moved { animation: place .3s ease-out; }
+.minis .left { border: 2px dashed #4a2238; }
+.demo .sample { display: flex; align-items: center; gap: 8px; }
+.demo .box { position: relative; width: var(--box); gap: 3px; padding: 6px; border-radius: 14px; }
+.demo .square { border-width: 2px; border-radius: 7px; font-size: clamp(12px, var(--box) * .055, 24px); }
+.demo .square img { position: absolute; width: 74%; height: 90%; object-fit: contain; display: block; }
+.demo .square.aim { box-shadow: 0 0 0 3px #ffcc4d; }
+.demo .square.line { box-shadow: 0 0 0 3px #ffcc4d; animation-delay: .5s; }
+.demo .through { position: absolute; z-index: 2; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); overflow: visible; }
+.demo .through path { fill: none; stroke: #ffcc4d; stroke-width: .15; stroke-linecap: round; stroke-dasharray: 1; opacity: .85; animation: through .5s ease-out; }
+@keyframes through { from { stroke-dashoffset: 1; } }
+.demo .ways { display: grid; gap: 6px; }
+.demo .ways button { display: grid; place-items: center; align-content: center; min-width: 64px; min-height: 44px; padding: 2px 4px; border-radius: 12px; background: rgb(255 255 255 / .55); font-size: 13px; font-weight: 600; line-height: 1.1; }
+.demo .ways [aria-pressed=true] { background: #fff; box-shadow: inset 0 0 0 3px #4a2238; }
+.demo .ways svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.demo .caption { min-height: 1.5em; font-size: 18px; font-weight: 700; line-height: 1.4; }
+@media (orientation: portrait) and (max-height: 700px) {
+  .setup.with-demo { gap: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .with-demo .demo { --box: min(100vw - 120px, (100vh - 430px) * 1.18); gap: 6px; }
+  .with-demo .primary { min-height: 50px; font-size: 21px; }
+}
+/* A still demo has two lines of text. */
+@media (orientation: portrait) and (max-height: 700px) and (prefers-reduced-motion: reduce) {
+  .with-demo .demo { --box: min(100vw - 120px, (100vh - 460px) * 1.18); }
+}
+@media (orientation: landscape) {
+  .setup.with-demo { display: grid; grid-template: 1fr repeat(5, auto) 1fr / auto minmax(0, 420px); justify-content: center; justify-items: center; column-gap: clamp(8px, 7vw - 40px, 56px); }
+  .with-demo .demo { --box: min(48vw - 90px, (100vh - 190px) * 1.18, 560px); grid-area: 1 / 1 / -1 / 2; align-self: center; }
+  .setup.with-demo .tabs button { padding: 0 clamp(6px, 1.3vw, 20px); }
+  .with-demo > :not(.demo, .quit, .mute), .with-demo::before, .with-demo::after { grid-column: 2; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  /* Below the button that leads back. */
+  .with-demo .demo { --box: min(48vw - 90px, (100vh - 200px) * 1.18); align-self: start; padding-top: 48px; gap: 5px; }
+}
 /* Up to four choices, down to the narrowest phones. */
 .setup .tabs button { padding: 0 clamp(6px, 2.6vw, 26px); font-size: clamp(14px, 4vw, 17px); }
 .setup > p { max-width: 32em; }
@@ -1076,7 +1117,7 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 
 /* Pictures made of dots */
 .dots { display: block; width: 100%; aspect-ratio: 1; overflow: visible; }
-.dots .grid { stroke: #dcbfa8; stroke-width: .2; stroke-linecap: round; }
+.dots .grid { stroke: #dcbfa8; stroke-width: .15; stroke-linecap: round; }
 /* A thin edge keeps white dots visible. */
 .dots path[fill], .dots rect { stroke: rgb(74 34 56 / .22); stroke-width: .06; }
 .dots rect { transform-box: fill-box; transform-origin: center; }

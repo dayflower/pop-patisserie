@@ -46,7 +46,7 @@ Export it before moving and import it afterwards, on the page for parents.
   then one piece of a cake is a single row, such as 1×5. A game is three cakes, in one of three sizes. Right cuts in a row and cuts faster than usual in the same game score more; a wrong
   size only ends the combo. A hint cuts one piece for few points, and a cake without hints and wrong sizes is perfect. Each game costs one coin.
 - **Choco Four**: the 36 answers of the tables fill a box. In turn, two sides change just one of
-  two factors and take the square with the product; four in a row win. The factor that stays decides what the rival can take next, so knowing
+  two factors and take the square with the product; four in a row win, across, down or diagonally. Before the game, a demo plays the last moves of won games. The factor that stays decides what the rival can take next, so knowing
   the tables means seeing ahead. There are three computer rivals, or two people share the device. Choosing a taken square costs nothing. A
   hint names a good square but not its formula. A win scores more the sooner it comes, and half the bonus after a hint or taking a move back. Games of
   two people keep no score. Each game costs one coin. The rules are based on the Product Game, a classic of

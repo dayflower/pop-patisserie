@@ -159,6 +159,23 @@ export class LandSeries {
   }
 }
 
+/** A last move shown before the game. The squares are given by their answers. */
+export interface LandDemo {
+  /** Four in a row. The last move takes the final one. */
+  line: readonly number[];
+  factors: readonly [number, number];
+  /** New value of the second factor. */
+  to: number;
+}
+/** Across, down and aslant. All start from the same formula, so that only the changed number makes the difference. */
+export const LAND_DEMOS: readonly LandDemo[] = [
+  { line: [25, 27, 28, 30], factors: [6, 4], to: 5 },
+  { line: [9, 18, 28, 42], factors: [6, 4], to: 7 },
+  { line: [8, 18, 30, 48], factors: [6, 4], to: 8 },
+];
+/** Squares of the rival in every demo. The last move of the rival was 6×4. */
+export const DEMO_RIVAL: readonly number[] = [12, 40, 24];
+
 interface Snapshot { position: Position; score: number; latest: number | null }
 
 export class LandGame {

@@ -112,7 +112,12 @@ const ja = {
   // Chocolate box
   land: 'チョコじんとり',
   landRivals: { novice: 'みならい', chef: 'パティシエ', master: 'めいじん', friend: 'ふたりで' } as Record<LandRival, string>,
-  landRule: 'かけ算の 答えの マスを とって、先に 4つ ならべたら 勝ち！',
+  /** Read aloud in place of the demo. */
+  landRule: '数字を 1つだけ かえて、かけ算の 答えの マスを とろう。たて・よこ・ななめ、どれかに 先に 4つ ならべたら 勝ち！',
+  landWays: ['よこ', 'たて', 'ななめ'],
+  landDemoChange: '数字を 1つだけ かえて…',
+  landDemoTake: '答えの マスを とる！',
+  landWayWins: ['よこに 4つで 勝ち！', 'たてに 4つで 勝ち！', 'ななめに 4つで 勝ち！'],
   landHelp: { novice: 'はじめてなら この子から', chef: 'じゃまも してくるよ', master: '先の先まで 読んでくるよ', friend: 'ひとつの画面で かわりばんこ' } as Record<LandRival, string>,
   /** The two of a pair sharing the device, named after their sweets. */
   landPair: ['ケーキ', 'チョコ'],
@@ -325,7 +330,11 @@ const en: Messages = {
 
   land: 'Choco Four',
   landRivals: { novice: 'Novice', chef: 'Chef', master: 'Master', friend: '2 players' },
-  landRule: 'Multiply to take squares. The first with 4 in a row wins!',
+  landRule: 'Change just one number and take the square with the answer. The first with 4 in a row wins: across, down or diagonal!',
+  landWays: ['Across', 'Down', 'Diagonal'],
+  landDemoChange: 'Change just one number…',
+  landDemoTake: 'Take the answer!',
+  landWayWins: ['4 across wins!', '4 down wins!', '4 diagonal wins!'],
   landHelp: { novice: 'Start with this one', chef: 'Gets in your way', master: 'Thinks far ahead', friend: 'Take turns on one screen' },
   landPair: ['Cake', 'Choco'],
   yourTurn: 'Your turn',
