@@ -673,9 +673,10 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
 .guide { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 28px); }
 /* Wraps into two rows on phones, beside the next sweet. */
 .guide .evolution { --cell: clamp(32px, min(6vw, 6vh), 52px); flex: 0 1 auto; min-width: 0; flex-wrap: wrap; justify-content: center; row-gap: 2px; }
-.next { --chip: clamp(48px, 7vh, 72px); flex: none; display: grid; justify-items: center; padding: 3px 8px 6px; border-radius: 18px; background: var(--paper); color: #4a2238; }
+/* As wide as the longest formula, so that the guide stays still when the label changes. */
+.next { flex: none; display: grid; justify-items: center; min-width: calc(clamp(24px, 3.6vh, 36px) * 2 + 16px); padding: 3px 8px 6px; border-radius: 18px; background: var(--paper); color: #4a2238; }
 .next small { font-size: 13px; font-weight: 600; }
-.next .chip img { display: block; }
+.next b { font-size: clamp(24px, 3.6vh, 36px); line-height: 1.2; white-space: nowrap; }
 .suika .field canvas { cursor: ew-resize; }
 .suika .combo { text-align: center; }
 .danger { position: fixed; inset: 0; opacity: 0; box-shadow: inset 0 0 min(22vw, 110px) 10px #f0476f; pointer-events: none; }
