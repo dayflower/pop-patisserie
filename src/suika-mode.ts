@@ -97,7 +97,7 @@ function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => voi
 
   show(`
     <main class="suika ${shape === WIDE_JAR ? 'wide' : 'tall'}">
-      <div class="guide">${evolution(stage, level)}<div class="next"><small>${t.next}</small><div></div></div></div>
+      <div class="guide">${evolution(stage, level)}<div class="next"><small>${t.next}</small><b></b></div></div>
       <div class="danger" aria-hidden="true"></div>
       <p class="combo" aria-live="polite"></p>
       <section class="field"><canvas></canvas><p class="coach">${t.dropHelp}</p><p class="praise" aria-hidden="true"></p></section>
@@ -111,7 +111,8 @@ function playSuika(stage: Stage, level: Level, exit: () => void, earn: () => voi
   const lookFor = (piece: Piece): Look => looks[lookOf(piece.grade, level)];
 
   const renderNext = () => {
-    $('.next div').innerHTML = chip(board.next.label, lookFor(board.next));
+    // No sweet or colour here: they would give the answer away before the formula is read.
+    $('.next b').textContent = board.next.label;
   };
 
   /** Show the formulas of a merge long enough to read, without covering those of the same chain. */
