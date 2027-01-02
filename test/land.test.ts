@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANSWERS, chooseMove, FREE_SQUARE, LAND_LEVELS, LandGame, LandSeries, lineThrough, movesOf, type LandLevel, type Position, type Side } from '../src/land.ts';
+import { ANSWERS, chooseMove, DEMO_RIVAL, FREE_SQUARE, LAND_DEMOS, LAND_LEVELS, LandGame, LandSeries, lineThrough, movesOf, type LandLevel, type Position, type Side } from '../src/land.ts';
 
 /** Repeatable random numbers. */
 function seeded(seed: number): () => number {
@@ -130,4 +130,15 @@ test('games in a row count wins and draws, and take turns at starting', () => {
   });
   assert.deepEqual(starts, [0, 1, 0, 1]);
   assert.deepEqual([series.wins, series.draws], [[2, 1], 1]);
+});
+
+test('every demo wins with its last move, in a direction of its own', () => {
+  const steps = LAND_DEMOS.map(({ line, factors, to }) => {
+    const game = gameAt(position([...factors], line.slice(0, 3), [...DEMO_RIVAL]));
+    assert.deepEqual(game.play(1, to), { kind: 'took', by: 0, square: at(line[3]) });
+    assert.equal(game.winner, 0);
+    assert.deepEqual([...game.line!].sort((a, b) => a - b), line.map(at));
+    return at(line[1]) - at(line[0]);
+  });
+  assert.deepEqual(steps, [1, 6, 7]);
 });

@@ -11,34 +11,38 @@ export interface Choice {
 
 export interface Setup {
   title: string;
-  rule: string;
+  /** Left out when a demo shows the rules. */
+  rule?: string;
   choices: Choice[];
   /** One line about the current choice. */
   help: () => string;
   /** Picture of the current choice. */
-  preview: () => string;
+  preview?: () => string;
+  /** Plays in the element, above the choices, and returns how to stop it. */
+  demo?: (el: HTMLElement) => () => void;
   cost: number;
   start: () => void;
   exit: () => void;
 }
 
-export function showSetup({ title, rule, choices, help, preview, cost, start, exit }: Setup): void {
+export function showSetup({ title, rule, choices, help, preview, demo, cost, start, exit }: Setup): void {
   show(`
-    <main class="setup">
+    <main class="setup${demo ? ' with-demo' : ''}">
       <button class="quit" type="button">${t.back}</button>
       <h1>${title}</h1>
-      <p>${rule}</p>
+      ${rule ? `<p>${rule}</p>` : ''}
+      ${demo ? '<div class="demo"></div>' : ''}
       <div class="tables">
         ${choices.map(({ keys, labels }) => `<div class="tabs">${keys.map((key) => `<button type="button">${labels[key]}</button>`).join('')}</div>`).join('')}
       </div>
       <p class="level-help" aria-live="polite"></p>
-      <div class="preview"></div>
+      ${preview ? '<div class="preview"></div>' : ''}
       <button class="primary" type="button">${t.start}</button>
       <p class="purse">${coins(data.coins)}<small>${t.startCost(cost)}</small></p>
     </main>`);
   const groups = [...app.querySelectorAll('.tabs')].map((el) => [...el.querySelectorAll('button')]);
   const render = () => {
-    $('.preview').innerHTML = preview();
+    if (preview) $('.preview').innerHTML = preview();
     $('.level-help').textContent = help();
     choices.forEach(({ keys, current }, g) => keys.forEach((key, i) => groups[g][i].setAttribute('aria-pressed', String(key === current()))));
   };
@@ -55,4 +59,5 @@ export function showSetup({ title, rule, choices, help, preview, cost, start, ex
     if (key === 'Enter' || key === ' ') start();
   };
   render();
+  if (demo) screen.leave = demo($('.demo'));
 }

@@ -33,7 +33,7 @@ How to play and run the game is in the [README](../README.md). Commands, constra
 - `src/land.ts`, `src/land-mode.ts`: rules (with the computer rivals) and screens of the chocolate box
 - `src/daily.ts`, `src/daily-coin.ts`: rules of the coins for days in a row, and handing them over on the title screen
 - `src/jar.ts`: jar shared by the two games with falling sweets
-- `src/coin-setup.ts`, `src/coin-result.ts`: screens before and after the games that cost coins
+- `src/coin-setup.ts`, `src/coin-result.ts`: screens before and after the games that cost coins. A game shows its rules there as a text, or as a demo that plays by itself
 - `src/pictures.ts`, `src/picture-data.ts`: rules and data of the dot pictures
 - `src/drawing.ts`, `src/picture-pages.ts`: their SVG, the screen where dots land, and the album
 - `src/main.ts`: title and 20-question mode
