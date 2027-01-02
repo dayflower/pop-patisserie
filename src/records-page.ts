@@ -3,6 +3,7 @@ import { activity, factSpeeds, speedChange, speedPoints, type Point, type Speed 
 import { factKey } from './game.ts';
 import { showLandSeries } from './land-mode.ts';
 import { playerName, t } from './i18n.ts';
+import { editPasscode } from './passcode-page.ts';
 import { addPlayer, emptySave, load, NAME_LENGTH, removePlayer, save as store, saveRoster, type Player, type Save } from './storage.ts';
 import { SWEETS } from './sweets.ts';
 import { $, data, escapeHtml, roster, save, screen, show, switchPlayer } from './ui.ts';
@@ -195,8 +196,11 @@ function drawReport(host: HTMLElement, player: Player): () => void {
   return redraw;
 }
 
-/** `imported` when the progress on this page has just come from a file. */
-export function showRecords(exit: () => void, imported = false): void {
+/**
+ * `imported` when the progress on this page has just come from a file. `passcodeMessage` is set, maybe empty, when
+ * coming back from choosing a passcode.
+ */
+export function showRecords(exit: () => void, imported = false, passcodeMessage?: string): void {
   show(`
     <main class="records">
       <header><button class="back" type="button">${t.back}</button><h1>${t.parents}</h1></header>
@@ -212,6 +216,10 @@ export function showRecords(exit: () => void, imported = false): void {
       </section>
       <div class="report"></div>
       <section>
+        <h2>${t.passcode}</h2>
+        <div class="lock"></div>
+      </section>
+      <section>
         <h2>${t.backup}</h2>
         <div class="backup"></div>
         <details><summary>${t.help}</summary><p class="caption">${t.backupHelp}</p></details>
@@ -226,5 +234,6 @@ export function showRecords(exit: () => void, imported = false): void {
   editPlayers($('.roster'), (player) => {
     fitChart = drawReport($('.report'), player);
   });
+  editPasscode($('.lock'), (message) => showRecords(exit, false, message), passcodeMessage);
   editBackup($('.backup'), progressOf, () => showRecords(exit, true), imported);
 }

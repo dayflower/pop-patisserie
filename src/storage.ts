@@ -3,6 +3,7 @@ import type { CakeSize } from './cake.ts';
 import type { Stats } from './game.ts';
 import { isLang, t, type Lang } from './i18n.ts';
 import type { LandRival } from './land.ts';
+import { readLock, type Lock } from './passcode.ts';
 import { emptyAlbum, type Album } from './pictures.ts';
 import { emptyTops, type Tops } from './ranking.ts';
 import type { LogEntry } from './records.ts';
@@ -15,6 +16,8 @@ const ROSTER_KEY = 'pop-patisserie:players';
 /** The language belongs to the device, like the list of players. */
 const LANG_KEY = 'pop-patisserie:lang';
 const GROUND_KEY = 'pop-patisserie:ground';
+/** Belongs to the device too, and stays out of exported files, which anyone can read. */
+const PASSCODE_KEY = 'pop-patisserie:passcode';
 export const NAME_LENGTH = 12;
 
 export interface Player {
@@ -98,6 +101,33 @@ export function loadGround(): string | null {
 export function saveGround(ground: string): void {
   try {
     localStorage.setItem(GROUND_KEY, ground);
+  } catch {
+    // See save().
+  }
+}
+
+/** The passcode of the page for parents, or null if none is set. */
+export function loadLock(): Lock | null {
+  try {
+    return readLock(JSON.parse(localStorage.getItem(PASSCODE_KEY) ?? 'null'));
+  } catch {
+    return null;
+  }
+}
+
+/** Returns false if it could not be saved. */
+export function saveLock(lock: Lock): boolean {
+  try {
+    localStorage.setItem(PASSCODE_KEY, JSON.stringify(lock));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeLock(): void {
+  try {
+    localStorage.removeItem(PASSCODE_KEY);
   } catch {
     // See save().
   }

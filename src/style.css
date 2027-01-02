@@ -1012,15 +1012,46 @@ body:is([data-sky='3'], [data-sky='4']) .combo { color: #ffcc4d; }
   -webkit-user-select: text;
 }
 
+/* Passcode of the page for parents */
+.passcode { --cell: clamp(44px, min((100vw - 48px) / 5, (100dvh - 380px) / 5), 72px); }
+.passcode .entry { display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 14px); }
+.passcode h1 { font-size: clamp(24px, 4vh, 36px); }
+.passcode p { word-break: keep-all; overflow-wrap: anywhere; }
+.slots { display: flex; gap: 10px; }
+.slots span { display: grid; place-items: center; width: 56px; height: 56px; border: 3px dashed #b9a4b0; border-radius: 16px; background: var(--paper); }
+.slots .filled { border-style: solid; }
+.slots .filled::after { content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); }
+.passcode .message { min-height: 1.5em; color: var(--berry-deep); }
+.passcode .undo { min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--paper); font-size: 16px; }
+.passcode .undo:disabled { opacity: .5; cursor: default; }
+.board { flex: none; display: grid; grid-template-columns: repeat(5, var(--cell)); gap: 6px; }
+.board button { height: var(--cell); padding: 0; border-radius: 16px; background: var(--paper); font-size: calc(var(--cell) * .58); line-height: 1; }
+@media (orientation: landscape) {
+  /* The slots on one side, the board on the other, clear of the buttons in the corners. */
+  .passcode { --cell: clamp(44px, (100dvh - 40px) / 5, 84px); flex-direction: row; gap: 16px; padding: calc(8px + env(safe-area-inset-top)) calc(64px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .passcode .entry { flex: 0 1 320px; min-width: 0; }
+  .passcode .board { margin-block: auto; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .passcode .entry { align-self: flex-start; padding-top: 48px; }
+  .slots { gap: 6px; }
+  .slots span { width: 48px; height: 48px; }
+}
+
+@media (orientation: portrait) and (max-height: 600px) {
+  .passcode { padding-top: calc(56px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .slots span { width: 48px; height: 48px; }
+}
+
 /* Moving progress to another device */
-.backup .actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 12px; }
+.backup .actions, .lock .actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 12px; }
 .backup dl { display: block; margin: 12px 0; }
 .backup dd { margin-bottom: 8px; font-size: 18px; overflow-wrap: anywhere; }
 .backup ul { margin: 0; padding: 0; list-style: none; }
 .backup li { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 .backup li img { flex: none; width: 32px; height: 32px; }
 .backup li span { min-width: 0; }
-.backup [role] { margin-top: 12px; font-weight: 600; }
+.backup [role], .lock [role] { margin-top: 12px; font-weight: 600; }
 
 @media (max-height: 420px) {
   .title { gap: 8px; padding: calc(8px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }

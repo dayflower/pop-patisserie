@@ -38,6 +38,7 @@ How to play and run the game is in the [README](../README.md). Commands, constra
 - `src/drawing.ts`, `src/picture-pages.ts`: their SVG, the screen where dots land, and the album
 - `src/main.ts`: title and 20-question mode
 - `src/records.ts`, `src/records-page.ts`: play log and the page for parents
+- `src/passcode.ts`, `src/passcode-page.ts`: rules of the passcode for that page, and entering and setting it
 - `src/backup.ts`, `src/backup-panel.ts`: file format with its checks, and exporting and importing it
 - `src/ranking.ts`, `src/ranking-page.ts`: high scores
 - `src/players-page.ts`: choosing who is playing

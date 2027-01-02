@@ -14,6 +14,7 @@ import { showLand } from './land-mode.ts';
 import { LAND_COST } from './land.ts';
 import { playPop } from './pop-mode.ts';
 import { POP_COST } from './pop.ts';
+import { askPasscode } from './passcode-page.ts';
 import { openThumbs, showAlbum } from './picture-pages.ts';
 import { rankResult, showRanking } from './ranking-page.ts';
 import { logGame } from './records.ts';
@@ -119,7 +120,7 @@ function showTitle(): void {
   // A long press keeps children from landing on a page about their speed by accident.
   let hold = 0;
   const parents = $('.parents');
-  const open = () => showRecords(showTitle);
+  const open = () => askPasscode(() => showRecords(showTitle), showTitle);
   parents.addEventListener('pointerdown', () => {
     parents.classList.add('holding');
     hold = window.setTimeout(open, 1000);

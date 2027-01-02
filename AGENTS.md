@@ -26,7 +26,7 @@ both portrait and landscape.
 
 - Node runs the tests by stripping types. Use `.ts` extensions in relative imports, `import type` or
   inline `type` for types, and no enums, namespaces or constructor parameter properties.
-- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `cake.ts`, `land.ts`, `daily.ts`, `back-button.ts`, `pictures.ts` and `records.ts` free of DOM and storage access, including
+- Keep `game.ts`, `physics.ts`, `pop.ts`, `suika.ts`, `cake.ts`, `land.ts`, `daily.ts`, `back-button.ts`, `pictures.ts`, `passcode.ts` and `records.ts` free of DOM and storage access, including
   through their imports. Put new rules there, with tests, and leave screens to render them.
 - Randomness in rules goes through an injectable `rng` parameter defaulting to `Math.random`.
 - The game must work offline: load nothing from other sites. The build puts every file into the cache of the service
@@ -50,6 +50,7 @@ both portrait and landscape.
 - Progress lives in `localStorage` under one key per player, and the list of players under another. Player 1
   keeps the original key. Mutate the shared `data` from `ui.ts`, then call `save()` from `ui.ts`.
 - The language has its own key, shared by all players, and so do the last colours of the title screen. Player names left at their default follow it (`playerName()`).
+- The passcode of the page for parents has its own key, shared by all players. Keep it out of exported files.
 - `data` is refilled in place by `switchPlayer()`. Call that only outside a game.
 - Existing saves must keep loading. Give each new `Save` field a default in `emptySave()`; the merge in
   `load()` is shallow, so fields added inside nested objects need their own fallback.
