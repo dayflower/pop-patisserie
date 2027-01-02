@@ -76,7 +76,7 @@ game after game on one screen. These games take no coins, add no dots and are no
 starting, and the wins of both are counted until they leave. Below are the players, each
 of whom can be renamed, reset or removed. Choosing one shows their records below, without changing who is playing:
 recall speed over time from 20 Questions, slow facts and recent activity.
-At the bottom, progress can be exported and imported (see [Moving progress](#moving-progress)).
+Near the bottom, the page can get a [passcode](#passcode), and progress can be exported and imported (see [Moving progress](#moving-progress)).
 
 ## Pictures
 
@@ -96,6 +96,16 @@ at the bottom of the title screen switches. The choice is kept per device, for a
 Siblings can share a device: each player has their own progress, rankings, coins and pictures. Add, rename
 and remove players on the page for parents. With two or more, the title screen shows who is playing at
 the top left; tap it to switch. Progress from before there were players belongs to the first one.
+
+## Passcode
+
+The page for parents can ask for a passcode: 3 out of 25 emoji, in the right order, where the same one may appear twice.
+The emoji are in other places each time, and only the number of those picked is shown. After three wrong tries in a row, it takes no more for one minute. Without a
+passcode, a long press is enough.
+
+The passcode belongs to the device, and is neither encrypted nor part of exported files. It keeps children out, but not
+someone who knows the developer tools of a browser. If you forget it, delete the data of this site in the settings of the browser
+(for a home screen app on iOS, delete the app). This also erases the progress of all players, so export it beforehand.
 
 ## Moving progress
 
